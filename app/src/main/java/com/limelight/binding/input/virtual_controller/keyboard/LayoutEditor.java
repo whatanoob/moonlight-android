@@ -5,6 +5,7 @@ import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.graphics.PointF;
 import android.graphics.RectF;
 import android.util.TypedValue;
 import android.widget.FrameLayout;
@@ -26,7 +27,7 @@ import java.util.Set;
 
 /**
  * Edits the layout of the on-screen buttons while streaming. Every change is saved right away, and
- * can be undone until the editor is closed.
+ * can be undone until the stream ends.
  */
 final class LayoutEditor {
     /** Where buttons are lined up. */
@@ -75,8 +76,6 @@ final class LayoutEditor {
         if (isOpen()) {
             return;
         }
-        history.clear();
-        selection.clear();
 
         FrameLayout.LayoutParams fullScreen = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
@@ -590,6 +589,9 @@ final class LayoutEditor {
 
     /** Adds and removes buttons, so that only the given ones are on the screen. */
     void setVisibleButtons(Set<String> ids) {
+        if (!isOpen()) {
+            return;
+        }
         beginChange();
         List<keyBoardVirtualControllerElement> added = new ArrayList<>();
         for (keyBoardVirtualControllerElement button : controller.getElements()) {
@@ -600,15 +602,16 @@ final class LayoutEditor {
                 added.add(button);
             }
         }
+        List<RectF> taken = new ArrayList<>();
+        taken.add(toolbar.getBounds());
+        for (keyBoardVirtualControllerElement button : getVisibleButtons()) {
+            taken.add(getBounds(button));
+        }
         for (keyBoardVirtualControllerElement button : added) {
-            List<float[]> taken = new ArrayList<>();
-            for (keyBoardVirtualControllerElement other : getVisibleButtons()) {
-                RectF bounds = getBounds(other);
-                taken.add(new float[]{bounds.left, bounds.top, bounds.right, bounds.bottom});
-            }
             float size = button.getDefaultSize();
-            float[] spot = getGrid().findFreeSpot(size, size, taken);
-            button.setButtonLayout(new ButtonLayout(spot[0], spot[1], 1, 1, true));
+            PointF spot = getGrid().findFreeSpot(size, size, taken);
+            button.setButtonLayout(new ButtonLayout(spot.x, spot.y, 1, 1, true));
+            taken.add(getBounds(button));
         }
         if (!added.isEmpty()) {
             selection.clear();

@@ -113,7 +113,7 @@ abstract class EditorSlider {
         frame.addView(input);
 
         AlertDialog dialog = new AlertDialog.Builder(context)
-                .setTitle(name)
+                .setTitle(name + " (" + getUnit() + ")")
                 .setView(frame)
                 .setPositiveButton(android.R.string.ok, (d, which) -> onInput(input.getText().toString()))
                 .setNegativeButton(android.R.string.cancel, null)
@@ -150,6 +150,9 @@ abstract class EditorSlider {
 
     /** @return the number to start with when typing a value */
     abstract String toInput(float value);
+
+    /** @return what a typed number stands for */
+    abstract String getUnit();
 
     abstract void onSlide(float value);
 
@@ -191,6 +194,11 @@ abstract class EditorSlider {
         @Override
         String toInput(float value) {
             return String.format(Locale.ROOT, "%.2f", value);
+        }
+
+        @Override
+        String getUnit() {
+            return "×";
         }
 
         @Override
@@ -249,6 +257,11 @@ abstract class EditorSlider {
         @Override
         String toInput(float value) {
             return String.format(Locale.ROOT, "%.1f", value * 100);
+        }
+
+        @Override
+        String getUnit() {
+            return "%";
         }
     }
 }

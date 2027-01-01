@@ -1,5 +1,8 @@
 package com.limelight.binding.input.virtual_controller.keyboard;
 
+import android.graphics.PointF;
+import android.graphics.RectF;
+
 import java.util.List;
 
 /**
@@ -69,11 +72,11 @@ final class LayoutGrid {
     /**
      * Finds room for a new button, as close to the middle of the screen as possible.
      *
-     * @param taken {left, top, right, bottom} of the other buttons in pixels
+     * @param taken areas that are used already, in pixels
      * @return its center as a fraction of the screen's size, which is the middle if there is no room
      */
-    float[] findFreeSpot(float width, float height, List<float[]> taken) {
-        float[] best = {0.5f, 0.5f};
+    PointF findFreeSpot(float width, float height, List<RectF> taken) {
+        PointF best = new PointF(0.5f, 0.5f);
         float bestDistance = Float.MAX_VALUE;
         int columns = (int) (screenWidth / 2f / cellSize);
         int rows = (int) (screenHeight / 2f / cellSize);
@@ -83,22 +86,22 @@ final class LayoutGrid {
                 float x = screenWidth / 2f + column * cellSize;
                 float y = screenHeight / 2f + row * cellSize;
                 float distance = (float) Math.hypot(column, row);
-                if (distance < bestDistance && isFree(x - width / 2, y - height / 2, x + width / 2, y + height / 2, taken)) {
+                RectF area = new RectF(x - width / 2, y - height / 2, x + width / 2, y + height / 2);
+                if (distance < bestDistance && isFree(area, taken)) {
                     bestDistance = distance;
-                    best[0] = x / screenWidth;
-                    best[1] = y / screenHeight;
+                    best.set(x / screenWidth, y / screenHeight);
                 }
             }
         }
         return best;
     }
 
-    private boolean isFree(float left, float top, float right, float bottom, List<float[]> taken) {
-        if (left < 0 || top < 0 || right > screenWidth || bottom > screenHeight) {
+    private boolean isFree(RectF area, List<RectF> taken) {
+        if (area.left < 0 || area.top < 0 || area.right > screenWidth || area.bottom > screenHeight) {
             return false;
         }
-        for (float[] other : taken) {
-            if (left < other[2] && right > other[0] && top < other[3] && bottom > other[1]) {
+        for (RectF other : taken) {
+            if (RectF.intersects(area, other)) {
                 return false;
             }
         }

@@ -1,15 +1,23 @@
 package com.limelight.binding.input.virtual_controller.keyboard;
 
+import android.graphics.PointF;
+import android.graphics.RectF;
+
 import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = {33})
 public class LayoutGridTest {
     private static final int WIDTH = 2000;
     private static final int HEIGHT = 1000;
@@ -62,24 +70,26 @@ public class LayoutGridTest {
 
     @Test
     public void newButtonsGoToTheClosestFreeSpot() {
-        List<float[]> taken = new ArrayList<>();
-        assertArrayEquals(new float[]{0.5f, 0.5f}, grid.findFreeSpot(100, 100, taken), DELTA);
+        List<RectF> taken = new ArrayList<>();
+        assertEquals(new PointF(0.5f, 0.5f), grid.findFreeSpot(100, 100, taken));
 
         for (int i = 0; i < 20; i++) {
-            float[] spot = grid.findFreeSpot(100, 100, taken);
-            float x = spot[0] * WIDTH;
-            float y = spot[1] * HEIGHT;
-            for (float[] other : taken) {
-                assertTrue(x + 50 <= other[0] || x - 50 >= other[2] || y + 50 <= other[1] || y - 50 >= other[3]);
+            PointF spot = grid.findFreeSpot(100, 100, taken);
+            float x = spot.x * WIDTH;
+            float y = spot.y * HEIGHT;
+            RectF button = new RectF(x - 50, y - 50, x + 50, y + 50);
+            assertTrue(new RectF(0, 0, WIDTH, HEIGHT).contains(button));
+            for (RectF other : taken) {
+                assertFalse(RectF.intersects(button, other));
             }
-            taken.add(new float[]{x - 50, y - 50, x + 50, y + 50});
+            taken.add(button);
         }
     }
 
     @Test
     public void newButtonsGoToTheMiddleOfAFullScreen() {
-        List<float[]> taken = Collections.singletonList(new float[]{0, 0, WIDTH, HEIGHT});
+        List<RectF> taken = Collections.singletonList(new RectF(0, 0, WIDTH, HEIGHT));
 
-        assertArrayEquals(new float[]{0.5f, 0.5f}, grid.findFreeSpot(100, 100, taken), DELTA);
+        assertEquals(new PointF(0.5f, 0.5f), grid.findFreeSpot(100, 100, taken));
     }
 }

@@ -76,10 +76,7 @@ final class LayoutEditorToolbar {
         sizeTool = setUpButton(R.id.editorSizeTool, () -> setTool(false));
         positionTool = setUpButton(R.id.editorPositionTool, () -> setTool(true));
         setUpButton(R.id.editorRemove, editor::removeSelected);
-        expand = setUpButton(R.id.editorExpand, () -> {
-            expanded = !expanded;
-            update(false);
-        });
+        expand = setUpButton(R.id.editorExpand, this::toggleExpanded);
 
         size = new EditorSlider.Scale(editor, view.findViewById(R.id.editorSize), R.string.layout_editor_size) {
             @Override
@@ -107,6 +104,7 @@ final class LayoutEditorToolbar {
         sameSize.setOnClickListener(v -> editor.matchSizes());
 
         position = view.findViewById(R.id.editorPositionText);
+        position.setOnClickListener(v -> toggleExpanded());
         setUpStepButton(R.id.editorMoveLeft, () -> editor.stepX(-1));
         setUpStepButton(R.id.editorMoveRight, () -> editor.stepX(1));
         setUpStepButton(R.id.editorMoveUp, () -> editor.stepY(-1));
@@ -172,6 +170,11 @@ final class LayoutEditorToolbar {
         update(false);
     }
 
+    private void toggleExpanded() {
+        expanded = !expanded;
+        update(false);
+    }
+
     /** @param dragging whether a button is being dragged, which could be below the toolbar */
     void update(boolean dragging) {
         List<keyBoardVirtualControllerElement> selected = editor.getSelectedButtons();
@@ -220,10 +223,14 @@ final class LayoutEditorToolbar {
         view.findViewById(id).setVisibility(visible ? View.VISIBLE : View.GONE);
     }
 
+    /** @return where the toolbar is on the screen in pixels */
+    RectF getBounds() {
+        return new RectF(view.getX(), view.getY(), view.getX() + view.getWidth(), view.getY() + view.getHeight());
+    }
+
     private boolean isCovering(List<keyBoardVirtualControllerElement> buttons) {
-        RectF area = new RectF(view.getX(), view.getY(), view.getX() + view.getWidth(), view.getY() + view.getHeight());
         for (keyBoardVirtualControllerElement button : buttons) {
-            if (RectF.intersects(area, LayoutEditor.getBounds(button))) {
+            if (RectF.intersects(getBounds(), LayoutEditor.getBounds(button))) {
                 return true;
             }
         }
