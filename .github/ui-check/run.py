@@ -36,7 +36,7 @@ def texts():
     return [n.get('text') or n.get('content-desc') for n in nodes() if n.get('text') or n.get('content-desc')]
 
 def open_editor():
-    sh('input keyevent 4'); time.sleep(1.2)
+    sh('input keyevent 4'); time.sleep(1.2); tap_on('Controls')
     return tap_on('Edit layout', wait=1.5)
 
 def expect(what, actual, wanted):
@@ -60,6 +60,34 @@ def step(action):
         traceback.print_exc()
         shot('error_' + action.__name__)
     return action
+
+@step
+def menu_pages():
+    reset(); start_stream()
+    sh('input keyevent 4'); time.sleep(1.2); shot('m1_stream'); print(texts())
+    tap_on('Performance overlay'); shot('m2_overlay_on')
+    tap_on('Controls'); shot('m3_controls'); print(texts())
+    tap_on('Special keys'); tap_on('On-screen controller'); shot('m4_toggled')
+    tap_on('Special keys'); tap_on('On-screen controller')
+    tap_on('Mouse'); shot('m5_mouse'); tap_on('Absolute touch'); shot('m6_mouse_changed')
+    tap_on('Keys'); shot('m7_keys'); print(texts())
+    tap_on('PC'); shot('m8_pc')
+    tap(2300, 600, 1); expect('tapping outside closes the menu', texts(), [])
+    sh('input keyevent 4'); time.sleep(1); expect('opens on the last page', 'Upload Clipboard' in texts(), True)
+    sh('input keyevent 4'); time.sleep(1); expect('back closes the menu', texts(), [])
+
+@step
+def menu_with_a_controller():
+    sh('input keyevent 4'); time.sleep(1)
+    for key in ('DPAD_DOWN', 'DPAD_UP', 'DPAD_UP'): sh(f'input gamepad keyevent {key}'); time.sleep(0.3)
+    shot('m9_focus')
+    for key in ('DPAD_UP', 'DPAD_UP', 'DPAD_RIGHT', 'DPAD_DOWN'): sh(f'input gamepad keyevent {key}'); time.sleep(0.3)
+    shot('m10_focus_moved'); sh('input gamepad keyevent BUTTON_A'); time.sleep(1); shot('m11_pressed')
+    print(texts()); sh('input keyevent 4'); time.sleep(1)
+
+@step
+def quitting():
+    reset(); start_stream(); sh('input keyevent 4'); time.sleep(1); tap_on('Stream'); tap_on('Quit Session', wait=1.5); shot('m12_quit'); tap_on('No')
 
 @step
 def selecting():
@@ -163,11 +191,10 @@ def importing_a_file():
 @step
 def portrait():
     reset(); start_stream(); open_editor(); tap(*center('key_61')); tap_on('Position'); tap_on('Move left'); tap_on('Undo'); tap_on('Done')
-    sh('input keyevent 4'); time.sleep(1.2); swipe(1356, 900, 1356, 300); tap_on('Rotate Screen', wait=4); shot('24_rotated')
+    sh('input keyevent 4'); time.sleep(1.2); tap_on('Stream'); tap_on('Rotate Screen', wait=4); shot('24_rotated')
+    sh('input keyevent 4'); time.sleep(1.2); shot('m13_menu_rotated'); sh('input keyevent 4'); time.sleep(1)
     open_editor(); time.sleep(1); shot('24a_editing_rotated'); tap_on('Done')
-    sh('input keyevent 4'); time.sleep(1.2)
-    if not find('Rotate Screen'): swipe(600, 1800, 600, 900)
-    tap_on('Rotate Screen', wait=4); shot('24b_rotated_back')
+    sh('input keyevent 4'); time.sleep(1.2); tap_on('Stream'); tap_on('Rotate Screen', wait=4); shot('24b_rotated_back')
 
 @step
 def gear_setting():
