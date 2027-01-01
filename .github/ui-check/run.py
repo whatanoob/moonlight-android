@@ -6,6 +6,9 @@ print(sh('wm size'), sh('wm density'))
 sh('wm size 1220x2712'); sh('wm density 440')
 sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1')
 sh('settings put secure immersive_mode_confirmations confirmed', check=False)
+print(sh('cmd overlay list | grep -i cutout', check=False))
+CUTOUT = 'com.android.internal.display.cutout.emulation'
+print(sh(f'cmd overlay enable-exclusive --category {CUTOUT}.noCutout', check=False))
 adb('install', '-r', glob.glob('app/build/outputs/apk/nonRoot_game/debug/*x86_64*.apk')[0])
 sh(f'am start -W -n {PKG}/com.limelight.PcView', check=False); time.sleep(8)
 stop_app()
@@ -117,4 +120,9 @@ step('import', import_file)
 def restart():
     stop_app(); start_stream(); shot('34_restarted')
 step('restart', restart)
+
+def other_screen():
+    stop_app(); sh('wm size 1080x1920'); sh('wm density 420'); time.sleep(3)
+    start_stream(); shot('35_other_screen')
+step('other screen', other_screen)
 crashes()
