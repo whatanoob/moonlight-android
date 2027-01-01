@@ -219,6 +219,11 @@ public class PanZoomHandler {
         return true;
     }
 
+    /** @return the zoom key whose view is shown or being chosen, or null in the normal view */
+    public String getActiveZoomKey() {
+        return activeZoomKey;
+    }
+
     /** @return the zoomed views of all zoom keys as JSON, for restoreZoomedViews() */
     public String saveZoomedViews() {
         if (activeZoomKey != null) {

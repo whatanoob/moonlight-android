@@ -613,6 +613,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                         prefConfig.panOffsetY
                 );
                 panZoomHandler.restoreZoomedViews(prefConfig.zoomedViews);
+                updateZoomKeys();
             });
         }
 
@@ -4226,6 +4227,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         panZoomHandler.beginZoomedView(key);
         toggleZoomMode();
+        updateZoomKeys();
     }
 
     // Zoom key tapped: finish choosing a zoomed view, or switch between this key's and the normal view
@@ -4234,6 +4236,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             toggleZoomMode();
         } else if (!panZoomHandler.toggleView(key)) {
             Toast.makeText(this, getString(R.string.zoom_key_hint), Toast.LENGTH_SHORT).show();
+        }
+        updateZoomKeys();
+    }
+
+    public String getActiveZoomKey() {
+        return panZoomHandler.getActiveZoomKey();
+    }
+
+    private void updateZoomKeys() {
+        if (keyBoardController != null) {
+            keyBoardController.updateZoomKeys();
         }
     }
 

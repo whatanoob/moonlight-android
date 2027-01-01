@@ -317,6 +317,7 @@ public class KeyBoardControllerConfigurationLoader {
         KeyBoardDigitalButton button = new KeyBoardDigitalButton(controller, elementId, layer, context);
         button.setText(text);
         button.setIcon(-1);
+        button.setZoomKey(true);
         button.addDigitalButtonListener(new KeyBoardDigitalButton.DigitalButtonListener() {
             private boolean tapPending;
 
