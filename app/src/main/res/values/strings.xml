@@ -8,7 +8,6 @@
     <string name="scut_invalid_app_id">Provided App is not valid</string>
 
     <string name="menu_button">Menu</string>
-    <string name="quick_menu_title">Quick Menu</string>
     <string name="configuration_mode_move_buttons">Move buttons mode</string>
     <string name="configuration_mode_resize_buttons">Resize buttons mode</string>
     <string name="configuration_mode_disable_enable_buttons">Enable/Disable buttons mode</string>
@@ -383,25 +382,15 @@
 
     <!-- In Game menu -->
     <string name="game_menu_toggle_keyboard">Show soft keyboard</string>
-    <string name="game_menu_toggle_hud">Toggle Performance Overlay</string>
-    <string name="game_menu_toggle_floating_button">Toggle Floating Button</string>
-    <string name="game_menu_select_mouse_mode">Select Mouse mode</string>
     <string name="game_menu_select_steam_mode">Select Stream mode</string>
     <string name="game_menu_enable_zoom_mode">Enable Pan/Zoom</string>
     <string name="game_menu_disable_zoom_mode">Disable Pan/Zoom</string>
     <string name="game_menu_rotate_screen">Rotate Screen</string>
-    <string name="game_menu_toggle_keyboard_model">Toggle Special keys</string>s
-    <string name="game_menu_toggle_virtual_model">Toggle On-screen controller</string>
-    <string name="game_menu_toggle_virtual_keyboard_model">Toggle On-screen full keyboard</string>
-    <string name="game_menu_switch_touch_sensitivity_model">Switch touch sensitivity</string>
-
 
     <string name="game_menu_toggle_mouse_on">Enable Controller Mouse Emulation</string>
     <string name="game_menu_toggle_mouse_off">Disable Controller Mouse Emulation</string>
     <string name="game_menu_disconnect">Disconnect</string>
-    <string name="game_menu_cancel">Cancel</string>
     <string name="game_menu_task_manager">Open Task Manager</string>
-    <string name="game_menu_send_keys">Send special keys</string>
     <string name="game_menu_send_keys_esc">ESC</string>
     <string name="game_menu_send_keys_f11">F11</string>
     <string name="game_menu_send_keys_alt_f4">Alt + F4</string>
@@ -600,7 +589,6 @@
     <string name="keyboard_layout_set_3">Profile 3</string>
     <string name="keyboard_layout_set_4">Profile 4</string>
     <string name="keyboard_layout_set_5">Profile 5</string>
-    <string name="toggle_local_mouse_cursor">Toggle local mouse cursor(physical mouse needed)</string>
     <string name="debug_info_android_version">Android Version:</string>
     <string name="debug_info_api_version">API Version:</string>
     <string name="debug_info_kernel_version">Kernel Version:</string>
@@ -637,14 +625,12 @@
     <string name="pref_import_success">Import success!</string>
     <string name="pref_error_occurred">An error occurred: </string>
     <string name="pref_save_keyboard_profile">Save OSK profile</string>
-    <string name="game_menu_advanced">Advanced Menu</string>
     <string name="game_dialog_title_quit_confirm">Really want to quit?</string>
     <string name="game_dialog_message_quit_confirm">Please make sure you have no unsaved progress. Quitting the session will terminate your current running application.</string>
     <string name="game_menu_quit_session">Quit Session</string>
     <string name="game_menu_server_cmd">Server Commands</string>
     <string name="game_menu_fetch_clipboard">Fetch Clipboard</string>
     <string name="game_menu_upload_clipboard">Upload Clipboard</string>
-    <string name="game_dialog_title_server_cmd_empty">No Server Commands</string>
     <string name="game_dialog_message_server_cmd_empty">Please make sure you\'re using Apollo as server software and has been granted this client with "Server Command" permission.</string>
     <string name="vdisplay_not_ready">Virtual display driver isn\'t ready on the server. Please make sure the SudoVDA driver is installed and enabled.</string>
     <string name="vdisplay_not_supported"><![CDATA[Virtual display isn\'t supported on this server. Please use <a href=\"https://github.com/ClassicOldSong/Apollo\">Apollo</a> as the host streaming software.]]></string>
@@ -875,6 +861,30 @@
     <string name="backup_unsupported_pairing">Paired computers (unsupported or incomplete)</string>
     <string name="backup_import_rest">Import the rest</string>
     <string name="backup_import_rolled_back">Import failed, your previous settings were kept: %1$s</string>
+
+    <!-- Menu on top of the stream -->
+    <string name="side_menu_close">Close the menu</string>
+    <string name="side_menu_stream">Stream</string>
+    <string name="side_menu_controls">Controls</string>
+    <string name="side_menu_mouse">Mouse</string>
+    <string name="side_menu_keys">Keys</string>
+    <string name="side_menu_pc">PC</string>
+    <string name="side_menu_disconnect_summary">Keeps the app open on the PC</string>
+    <string name="side_menu_quit_summary">Closes the app on the PC</string>
+    <string name="side_menu_zoom_summary">Move and zoom with your fingers</string>
+    <string name="side_menu_performance_overlay">Performance overlay</string>
+    <string name="side_menu_edit_layout_summary">Move, resize and add special keys</string>
+    <string name="side_menu_special_keys">Special keys</string>
+    <string name="side_menu_controller">On-screen controller</string>
+    <string name="side_menu_full_keyboard">Full keyboard</string>
+    <string name="side_menu_floating_button">Floating button</string>
+    <string name="side_menu_floating_button_summary">Opens this menu</string>
+    <string name="side_menu_touch_sensitivity">Touch sensitivity</string>
+    <string name="side_menu_touch_sensitivity_summary">Uses the sensitivity from the settings</string>
+    <string name="side_menu_local_cursor">Local mouse cursor</string>
+    <string name="side_menu_local_cursor_summary">Needs a mouse that is connected to this device</string>
+    <string name="side_menu_upload_clipboard_summary">From this device to the PC</string>
+    <string name="side_menu_fetch_clipboard_summary">From the PC to this device</string>
 
     <!-- Layout editor for the special keys -->
     <string name="title_show_layout_gear">Show the layout editor button</string>
