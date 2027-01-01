@@ -159,7 +159,6 @@ public final class LayoutFile {
             if (button.getValue().visible) {
                 JSONObject json = new JSONObject();
                 button.getValue().writeTo(json);
-                json.put("ENABLED", true);
                 buttons.put(button.getKey(), json);
             }
         }

@@ -8,6 +8,7 @@ import androidx.test.core.app.ApplicationProvider;
 
 import com.limelight.GameMenu;
 import com.limelight.TestLogSuppressor;
+import com.limelight.binding.input.virtual_controller.keyboard.LayoutProfiles;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -100,6 +101,25 @@ public class SettingsBackupTest {
         assertEquals("{\"profiles\":[]}", new String(Files.readAllBytes(profiles.toPath()), StandardCharsets.UTF_8));
         assertNull(context.getSharedPreferences("SomeFutureFeature", Context.MODE_PRIVATE).getString("x", null));
         assertEquals("other device", context.getSharedPreferences("GlPreferences", Context.MODE_PRIVATE).getString("gl", null));
+    }
+
+    @Test
+    public void layoutsOfSingleAppsAreRestored() throws Exception {
+        Context context = ApplicationProvider.getApplicationContext();
+        LayoutProfiles app = new LayoutProfiles(context, "app", "App");
+        app.useOwnLayout();
+        SharedPreferences layout = context.getSharedPreferences(app.getActive(), Context.MODE_PRIVATE);
+        layout.edit().putString("key_29", "{\"X\":0.5}").commit();
+        JSONObject backup = SettingsBackup.export(context);
+
+        layout.edit().clear().commit();
+        app.useDefault();
+        SettingsBackup.ImportPlan plan = SettingsBackup.analyze(context, backup);
+        assertFalse(plan.hasUnsupported());
+        SettingsBackup.restore(context, backup, plan);
+
+        assertTrue(app.usesOwnLayout());
+        assertEquals("{\"X\":0.5}", layout.getString("key_29", null));
     }
 
     private static void writeFile(File file, byte[] content) throws Exception {

@@ -15,7 +15,6 @@ import androidx.appcompat.widget.TooltipCompat;
 import com.limelight.R;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /** The floating toolbar of the layout editor. Dragging it moves it out of the way. */
@@ -250,14 +249,19 @@ final class LayoutEditorToolbar {
         choices.add(profiles::useDefault);
         names.add(context.getString(R.string.layout_editor_choose_own));
         choices.add(profiles::useOwnLayout);
+        int current = profiles.usesDefault() ? 0 : 1;
         for (String profile : profiles.getProfiles()) {
-            names.add(profiles.getProfileName(profile));
-            choices.add(() -> profiles.useProfile(profile));
+            boolean active = !profiles.usesDefault() && profile.equals(profiles.getActive());
+            if (active) {
+                current = names.size();
+            }
+            // The shared layout is already in the list
+            if (active || !profile.equals(profiles.getDefault())) {
+                names.add(profiles.getProfileName(profile));
+                choices.add(() -> profiles.useProfile(profile));
+            }
         }
 
-        int current = profiles.usesDefault() ? 0
-                : profiles.usesOwnLayout() ? 1
-                : 2 + Arrays.asList(profiles.getProfiles()).indexOf(profiles.getActive());
         new AlertDialog.Builder(context)
                 .setTitle(context.getString(R.string.layout_editor_choose_layout, profiles.getAppName()))
                 .setSingleChoiceItems(names.toArray(new String[0]), current, (dialog, which) -> {

@@ -149,7 +149,8 @@ public class KeyBoardTouchPadButton extends keyBoardVirtualControllerElement {
         // set transparent background
         canvas.drawColor(Color.TRANSPARENT);
 
-        paint.setTextSize(getPercent(getWidth(), 25));
+        // The label also has to fit in flat buttons
+        paint.setTextSize(Math.min(getPercent(getWidth(), 25), getPercent(getHeight(), 50)));
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setStrokeWidth(getDefaultStrokeWidth());
 
