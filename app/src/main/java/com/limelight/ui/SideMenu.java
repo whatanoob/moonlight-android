@@ -99,12 +99,19 @@ public class SideMenu extends Dialog {
 
         // Hide the same system bars as the activity. They would show up for a moment if this window
         // got the focus before that.
-        window.getDecorView().setSystemUiVisibility(activity.getWindow().getDecorView().getSystemUiVisibility());
+        Window activityWindow = activity.getWindow();
+        window.addFlags(activityWindow.getAttributes().flags & WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        window.getDecorView().setSystemUiVisibility(activityWindow.getDecorView().getSystemUiVisibility());
         window.addFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
         super.show();
         window.clearFlags(WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE);
 
-        selectPage(pages.get(Math.min(lastPage, pages.size() - 1)));
+        Page page = pages.get(Math.min(lastPage, pages.size() - 1));
+        selectPage(page);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            page.tab.setFocusedByDefault(true);
+        }
+        page.tab.requestFocus();
 
         scrim.setAlpha(0);
         scrim.animate().alpha(1).setDuration(OPEN_DURATION);

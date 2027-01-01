@@ -871,7 +871,7 @@
     <string name="side_menu_pc">PC</string>
     <string name="side_menu_disconnect_summary">Keeps the app open on the PC</string>
     <string name="side_menu_quit_summary">Closes the app on the PC</string>
-    <string name="side_menu_zoom_summary">Move and zoom the picture with your fingers</string>
+    <string name="side_menu_zoom_summary">Move and zoom with your fingers</string>
     <string name="side_menu_performance_overlay">Performance overlay</string>
     <string name="side_menu_edit_layout_summary">Move, resize and add special keys</string>
     <string name="side_menu_special_keys">Special keys</string>
