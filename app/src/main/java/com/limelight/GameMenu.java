@@ -329,6 +329,9 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 game::toggleZoomMode));
 
         if (dialogScreenContext == game) {
+            options.add(new MenuOption(getString(R.string.game_menu_edit_layout), true,
+                    game::editKeyboardLayout));
+
             options.add(new MenuOption(getString(R.string.game_menu_rotate_screen), true,
                     game::rotateScreen));
         }

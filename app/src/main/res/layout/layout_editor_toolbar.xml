@@ -1,0 +1,326 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="344dp"
+    android:layout_height="wrap_content"
+    android:layout_gravity="top|center_horizontal"
+    android:background="@drawable/layout_editor_background"
+    android:elevation="8dp"
+    android:orientation="vertical"
+    android:padding="4dp"
+    android:splitMotionEvents="false">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:layout_width="32dp"
+            android:layout_height="40dp"
+            android:importantForAccessibility="no"
+            android:scaleType="center"
+            android:src="@drawable/ic_editor_drag"
+            android:tint="#94969C" />
+
+        <ImageButton
+            android:id="@+id/editorUndo"
+            style="@style/LayoutEditorButton"
+            android:contentDescription="@string/layout_editor_undo"
+            android:src="@drawable/ic_editor_undo" />
+
+        <ImageButton
+            android:id="@+id/editorRedo"
+            style="@style/LayoutEditorButton"
+            android:contentDescription="@string/layout_editor_redo"
+            android:scaleX="-1"
+            android:src="@drawable/ic_editor_undo" />
+
+        <View
+            android:layout_width="0dp"
+            android:layout_height="1dp"
+            android:layout_weight="1" />
+
+        <ImageButton
+            android:id="@+id/editorAdd"
+            style="@style/LayoutEditorButton"
+            android:contentDescription="@string/layout_editor_add"
+            android:src="@drawable/ic_editor_add" />
+
+        <ImageButton
+            android:id="@+id/editorGrid"
+            style="@style/LayoutEditorButton"
+            android:contentDescription="@string/layout_editor_grid"
+            android:src="@drawable/ic_editor_grid" />
+
+        <ImageButton
+            android:id="@+id/editorMore"
+            style="@style/LayoutEditorButton"
+            android:contentDescription="@string/layout_editor_more"
+            android:src="@drawable/ic_editor_more" />
+
+        <TextView
+            android:id="@+id/editorDone"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            android:background="@drawable/layout_editor_button"
+            android:gravity="center"
+            android:minWidth="56dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:text="@string/layout_editor_done"
+            android:textColor="@color/layout_editor_accent"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/editorNothingSelected"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingBottom="8dp">
+
+        <TextView
+            android:id="@+id/editorLayout"
+            android:layout_width="wrap_content"
+            android:layout_height="32dp"
+            android:background="@drawable/layout_editor_field"
+            android:drawableEnd="@drawable/ic_editor_arrow"
+            android:drawableTint="#B0B2B8"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:maxLines="1"
+            android:paddingStart="10dp"
+            android:paddingEnd="4dp"
+            android:textColor="#FAFAFA"
+            android:textSize="13sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="@string/layout_editor_hint"
+            android:textColor="#B0B2B8"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/editorSelected"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/editorName"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:textColor="#FAFAFA"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/editorSizeTool"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/layout_editor_size"
+                android:src="@drawable/ic_editor_size" />
+
+            <ImageButton
+                android:id="@+id/editorPositionTool"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/layout_editor_position"
+                android:src="@drawable/ic_editor_position" />
+
+            <ImageButton
+                android:id="@+id/editorRemove"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/layout_editor_remove"
+                android:src="@drawable/ic_editor_delete" />
+
+            <ImageButton
+                android:id="@+id/editorExpand"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/layout_editor_expand"
+                android:src="@drawable/ic_editor_arrow" />
+        </LinearLayout>
+
+        <include
+            android:id="@+id/editorSize"
+            layout="@layout/layout_editor_slider" />
+
+        <LinearLayout
+            android:id="@+id/editorSizeDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/editorWidth"
+                layout="@layout/layout_editor_slider" />
+
+            <include
+                android:id="@+id/editorHeight"
+                layout="@layout/layout_editor_slider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="0dp">
+
+                <TextView
+                    android:id="@+id/editorKeepShape"
+                    style="@style/LayoutEditorChip"
+                    android:drawableStart="@drawable/ic_editor_link"
+                    android:text="@string/layout_editor_keep_shape" />
+
+                <TextView
+                    android:id="@+id/editorResetSize"
+                    style="@style/LayoutEditorChip"
+                    android:text="@string/layout_editor_reset_size" />
+
+                <TextView
+                    android:id="@+id/editorSameSize"
+                    style="@style/LayoutEditorChip"
+                    android:text="@string/layout_editor_same_size" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/editorPosition"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/editorMoveLeft"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/layout_editor_move_left"
+                android:rotation="90"
+                android:src="@drawable/ic_editor_arrow" />
+
+            <ImageButton
+                android:id="@+id/editorMoveRight"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/layout_editor_move_right"
+                android:rotation="-90"
+                android:src="@drawable/ic_editor_arrow" />
+
+            <ImageButton
+                android:id="@+id/editorMoveUp"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/layout_editor_move_up"
+                android:rotation="180"
+                android:src="@drawable/ic_editor_arrow" />
+
+            <ImageButton
+                android:id="@+id/editorMoveDown"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/layout_editor_move_down"
+                android:src="@drawable/ic_editor_arrow" />
+
+            <TextView
+                android:id="@+id/editorPositionText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="end"
+                android:maxLines="1"
+                android:paddingStart="8dp"
+                android:paddingEnd="12dp"
+                android:textColor="#B0B2B8"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/editorPositionDetails"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <include
+                android:id="@+id/editorX"
+                layout="@layout/layout_editor_slider" />
+
+            <include
+                android:id="@+id/editorY"
+                layout="@layout/layout_editor_slider" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <ImageButton
+                    android:id="@+id/editorAlignLeft"
+                    style="@style/LayoutEditorButton"
+                    android:contentDescription="@string/layout_editor_align_left"
+                    android:src="@drawable/ic_editor_align_start" />
+
+                <ImageButton
+                    android:id="@+id/editorAlignCenter"
+                    style="@style/LayoutEditorButton"
+                    android:contentDescription="@string/layout_editor_align_center"
+                    android:src="@drawable/ic_editor_align_center" />
+
+                <ImageButton
+                    android:id="@+id/editorAlignRight"
+                    style="@style/LayoutEditorButton"
+                    android:contentDescription="@string/layout_editor_align_right"
+                    android:scaleX="-1"
+                    android:src="@drawable/ic_editor_align_start" />
+
+                <ImageButton
+                    android:id="@+id/editorAlignTop"
+                    style="@style/LayoutEditorButton"
+                    android:contentDescription="@string/layout_editor_align_top"
+                    android:rotation="90"
+                    android:src="@drawable/ic_editor_align_start" />
+
+                <ImageButton
+                    android:id="@+id/editorAlignMiddle"
+                    style="@style/LayoutEditorButton"
+                    android:contentDescription="@string/layout_editor_align_middle"
+                    android:rotation="90"
+                    android:src="@drawable/ic_editor_align_center" />
+
+                <ImageButton
+                    android:id="@+id/editorAlignBottom"
+                    style="@style/LayoutEditorButton"
+                    android:contentDescription="@string/layout_editor_align_bottom"
+                    android:rotation="-90"
+                    android:src="@drawable/ic_editor_align_start" />
+
+                <ImageButton
+                    android:id="@+id/editorSpaceAcross"
+                    style="@style/LayoutEditorButton"
+                    android:contentDescription="@string/layout_editor_space_across"
+                    android:src="@drawable/ic_editor_distribute" />
+
+                <ImageButton
+                    android:id="@+id/editorSpaceDown"
+                    style="@style/LayoutEditorButton"
+                    android:contentDescription="@string/layout_editor_space_down"
+                    android:rotation="90"
+                    android:src="@drawable/ic_editor_distribute" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

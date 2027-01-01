@@ -4,19 +4,12 @@
 
 package com.limelight.binding.input.virtual_controller.keyboard;
 
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.graphics.Canvas;
-import android.graphics.Paint;
 import android.util.DisplayMetrics;
-import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
-
-import com.limelight.Game;
-import com.limelight.binding.input.virtual_controller.VirtualController;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -43,35 +36,17 @@ public abstract class keyBoardVirtualControllerElement extends View {
     protected KeyBoardController virtualController;
     protected final String elementId;
 
-    private final Paint paint = new Paint();
-
     private int normalColor = 0xF0888888;
     protected int pressedColor = 0xA3DCDCDE;
-    private int configMoveColor = 0xF0FF0000;
-    private int configResizeColor = 0xF0FF00FF;
-    private int configSelectedColor = 0xF000FF00;
-
-    private int configDisabledColor = 0xF0AAAAAA;
-
-    protected int startSize_x;
-    protected int startSize_y;
-
-    float position_pressed_x = 0;
-    float position_pressed_y = 0;
 
     public boolean enabled = true;
     public boolean hidden = false;
 
-    private enum Mode {
-        Normal,
-        Resize,
-        Move
-    }
-
-    private Mode currentMode = Mode.Normal;
-
-    private int lastMoveX;
-    private int lastMoveY;
+    // Null while only the pixels are known, as in the default layout and in ones saved by older versions
+    private ButtonLayout layout;
+    // Default size of this element, compared to the one of a button
+    private float defaultSizeFactor = 1;
+    private String displayName;
 
     protected keyBoardVirtualControllerElement(KeyBoardController controller, Context context, String elementId) {
         super(context);
@@ -80,100 +55,9 @@ public abstract class keyBoardVirtualControllerElement extends View {
         this.elementId = elementId;
     }
 
-    protected void moveElement(int pressed_x, int pressed_y, int x, int y) {
-        int newPos_x = (int) getX() + x - pressed_x;
-        int newPos_y = (int) getY() + y - pressed_y;
-
-        // Save last position for potential resize on ACTION_UP
-        lastMoveX = newPos_x;
-        lastMoveY = newPos_y;
-
-        // Only apply snapping in move mode
-        if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.MoveButtons) {
-            // Convert other elements to array for snapping calculation
-            View[] otherViews = new View[virtualController.getElements().size() - 1];
-            int index = 0;
-            for (keyBoardVirtualControllerElement element : virtualController.getElements()) {
-                if (element != this) {
-                    otherViews[index++] = element;
-                }
-            }
-
-            // Calculate snapped position without resize during movement
-            LayoutSnappingHelper.SnapResult snapResult = LayoutSnappingHelper.calculateSnappedPosition(
-                this, otherViews, newPos_x, newPos_y
-            );
-
-            newPos_x = snapResult.newX;
-            newPos_y = snapResult.newY;
-
-            // Provide haptic feedback if snapping occurred
-            if (snapResult.didSnap || snapResult.didAdjustSpacing) {
-                virtualController.vibrate(KeyEvent.ACTION_DOWN);
-            }
-        }
-
-        FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
-
-        layoutParams.leftMargin = newPos_x > 0 ? newPos_x : 0;
-        layoutParams.topMargin = newPos_y > 0 ? newPos_y : 0;
-        layoutParams.rightMargin = 0;
-        layoutParams.bottomMargin = 0;
-
-        requestLayout();
-    }
-
-    protected void resizeElement(int pressed_x, int pressed_y, int width, int height) {
-        FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
-
-        int newHeight = height + (startSize_y - pressed_y);
-        int newWidth = width + (startSize_x - pressed_x);
-
-        layoutParams.height = newHeight > 20 ? newHeight : 20;
-        layoutParams.width = newWidth > 20 ? newWidth : 20;
-
-        requestLayout();
-    }
-
-    protected void checkAndApplyResize() {
-        if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.MoveButtons) {
-            // Convert other elements to array for overlap check
-            View[] otherViews = new View[virtualController.getElements().size() - 1];
-            int index = 0;
-            for (keyBoardVirtualControllerElement element : virtualController.getElements()) {
-                if (element != this) {
-                    otherViews[index++] = element;
-                }
-            }
-
-            // Check final position for resize
-            LayoutSnappingHelper.SnapResult snapResult = LayoutSnappingHelper.calculateSnappedPosition(
-                this, otherViews, lastMoveX, lastMoveY
-            );
-
-            if (snapResult.didResize) {
-                FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
-                layoutParams.width = snapResult.newWidth;
-                layoutParams.height = snapResult.newHeight;
-                virtualController.vibrate(KeyEvent.ACTION_DOWN);
-                requestLayout();
-            }
-        }
-    }
-
     @Override
     protected void onDraw(Canvas canvas) {
         onElementDraw(canvas);
-
-        if (currentMode != Mode.Normal) {
-            paint.setColor(configSelectedColor);
-            paint.setStrokeWidth(getDefaultStrokeWidth());
-            paint.setStyle(Paint.Style.STROKE);
-
-            canvas.drawRect(paint.getStrokeWidth(), paint.getStrokeWidth(),
-                    getWidth()-paint.getStrokeWidth(), getHeight()-paint.getStrokeWidth(),
-                    paint);
-        }
 
         super.onDraw(canvas);
     }
@@ -210,84 +94,13 @@ public abstract class keyBoardVirtualControllerElement extends View {
     }
     */
 
-    protected void actionEnableMove() {
-        currentMode = Mode.Move;
-    }
-
-    protected void actionEnableResize() {
-        currentMode = Mode.Resize;
-    }
-
-    protected void actionCancel() {
-        currentMode = Mode.Normal;
-        invalidate();
-    }
-
     protected int getDefaultColor() {
-        if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.MoveButtons)
-            return configMoveColor;
-        else if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.ResizeButtons)
-            return configResizeColor;
-        else if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.DisableEnableButtons)
-            return enabled ? configSelectedColor: configDisabledColor;
-        else
-            return normalColor;
+        return normalColor;
     }
 
     protected int getDefaultStrokeWidth() {
         DisplayMetrics screen = getResources().getDisplayMetrics();
         return (int)(screen.heightPixels*0.004f);
-    }
-
-    protected void showConfigurationDialog() {
-        AlertDialog.Builder alertBuilder = new AlertDialog.Builder(getContext());
-
-        alertBuilder.setTitle("Configuration");
-
-        CharSequence functions[] = new CharSequence[]{
-                "Move",
-                "Resize",
-            /*election
-            "Set n
-            Disable color sormal color",
-            "Set pressed color",
-            */
-                "Cancel"
-        };
-
-        alertBuilder.setItems(functions, new DialogInterface.OnClickListener() {
-
-            @Override
-            public void onClick(DialogInterface dialog, int which) {
-                switch (which) {
-                    case 0: { // move
-                        actionEnableMove();
-                        break;
-                    }
-                    case 1: { // resize
-                        actionEnableResize();
-                        break;
-                    }
-                /*
-                case 2: { // set default color
-                    actionShowNormalColorChooser();
-                    break;
-                }
-                case 3: { // set pressed color
-                    actionShowPressedColorChooser();
-                    break;
-                }
-                */
-                    default: { // cancel
-                        actionCancel();
-                        break;
-                    }
-                }
-            }
-        });
-        AlertDialog alert = alertBuilder.create();
-        // show menu
-        alert.show();
     }
 
     @Override
@@ -301,61 +114,7 @@ public abstract class keyBoardVirtualControllerElement extends View {
             return true;
         }
 
-        if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.Active) {
-            return onElementTouchEvent(event);
-        }
-
-        switch (event.getActionMasked()) {
-            case MotionEvent.ACTION_DOWN: {
-                position_pressed_x = event.getX();
-                position_pressed_y = event.getY();
-                startSize_x = getWidth();
-                startSize_y = getHeight();
-
-                if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.MoveButtons)
-                    actionEnableMove();
-                else if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.ResizeButtons)
-                    actionEnableResize();
-                else if (virtualController.getControllerMode() == KeyBoardController.ControllerMode.DisableEnableButtons)
-                    actionDisableEnableButton();
-                return true;
-            }
-            case MotionEvent.ACTION_MOVE: {
-                switch (currentMode) {
-                    case Move: {
-                        moveElement(
-                                (int) position_pressed_x,
-                                (int) position_pressed_y,
-                                (int) event.getX(),
-                                (int) event.getY());
-                        break;
-                    }
-                    case Resize: {
-                        resizeElement(
-                                (int) position_pressed_x,
-                                (int) position_pressed_y,
-                                (int) event.getX(),
-                                (int) event.getY());
-                        break;
-                    }
-                    case Normal: {
-                        break;
-                    }
-                }
-                return true;
-            }
-            case MotionEvent.ACTION_CANCEL:
-            case MotionEvent.ACTION_UP: {
-                if (currentMode == Mode.Move) {
-                    checkAndApplyResize();
-                }
-                actionCancel();
-                return true;
-            }
-            default: {
-            }
-        }
-        return true;
+        return onElementTouchEvent(event);
     }
 
     abstract protected void onElementDraw(Canvas canvas);
@@ -393,11 +152,70 @@ public abstract class keyBoardVirtualControllerElement extends View {
     }
 
 
+    /** Sets how big this element is by default, compared to a button. */
+    void setDefaultSizeFactor(float factor) {
+        defaultSizeFactor = factor;
+    }
+
+    /** @return the size in pixels that is a scale of 1 for this element */
+    float getDefaultSize() {
+        return virtualController.getDefaultButtonSize() * defaultSizeFactor;
+    }
+
+    void setDisplayName(String name) {
+        displayName = name;
+    }
+
+    /** @return the name shown for this element in the layout editor */
+    public String getDisplayName() {
+        return displayName != null ? displayName : elementId;
+    }
+
+    public boolean isShownInLayout() {
+        return enabled && !hidden;
+    }
+
+    public ButtonLayout getButtonLayout() {
+        if (layout != null) {
+            return layout;
+        }
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) getLayoutParams();
+        return ButtonLayout.fromPixels(params.leftMargin, params.topMargin, params.width, params.height,
+                isShownInLayout(), virtualController.getScreenWidth(), virtualController.getScreenHeight(),
+                getDefaultSize());
+    }
+
+    public void setButtonLayout(ButtonLayout layout) {
+        this.layout = layout;
+        enabled = enabled || layout.visible;
+        hidden = !layout.visible;
+        setVisibility(isShownInLayout() ? VISIBLE : GONE);
+        updatePosition();
+    }
+
+    /** Places the element on the screen. Needed again whenever the size of the screen changes. */
+    void updatePosition() {
+        if (layout == null) {
+            return;
+        }
+        FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) getLayoutParams();
+        float defaultSize = getDefaultSize();
+        params.width = layout.getWidth(defaultSize);
+        params.height = layout.getHeight(defaultSize);
+        params.leftMargin = layout.getLeft(virtualController.getScreenWidth(), defaultSize);
+        params.topMargin = layout.getTop(virtualController.getScreenHeight(), defaultSize);
+        params.rightMargin = 0;
+        params.bottomMargin = 0;
+        requestLayout();
+    }
+
     public JSONObject getConfiguration() throws JSONException {
         JSONObject configuration = new JSONObject();
 
-        FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
+        getButtonLayout().writeTo(configuration);
 
+        // Older versions only know these, and need the same screen resolution to use them
+        FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
         configuration.put("LEFT", layoutParams.leftMargin);
         configuration.put("TOP", layoutParams.topMargin);
         configuration.put("WIDTH", layoutParams.width);
@@ -408,31 +226,22 @@ public abstract class keyBoardVirtualControllerElement extends View {
     }
 
     public void loadConfiguration(JSONObject configuration) throws JSONException {
-        FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
-
-        layoutParams.leftMargin = configuration.getInt("LEFT");
-        layoutParams.topMargin = configuration.getInt("TOP");
-        layoutParams.width = configuration.getInt("WIDTH");
-        layoutParams.height = configuration.getInt("HEIGHT");
         enabled = configuration.getBoolean("ENABLED");
         hidden = configuration.optBoolean("HIDDEN", false);
-        
-        // Only hide if not in configuration mode
-        if (virtualController.getControllerMode() != KeyBoardController.ControllerMode.DisableEnableButtons) {
-            setVisibility(!hidden && enabled ? VISIBLE : GONE);
-        } else {
-            setVisibility(!hidden ? VISIBLE : GONE);
-        }
-        requestLayout();
-    }
 
-    protected void actionDisableEnableButton() {
-        enabled = !enabled;
-        // In configuration mode, keep the button visible
-        if (!hidden && virtualController.getControllerMode() != KeyBoardController.ControllerMode.DisableEnableButtons) {
-            setVisibility(enabled ? VISIBLE : GONE);
+        layout = ButtonLayout.fromJson(configuration, isShownInLayout());
+        if (layout != null) {
+            updatePosition();
+        } else {
+            FrameLayout.LayoutParams layoutParams = (FrameLayout.LayoutParams) getLayoutParams();
+            layoutParams.leftMargin = configuration.getInt("LEFT");
+            layoutParams.topMargin = configuration.getInt("TOP");
+            layoutParams.width = configuration.getInt("WIDTH");
+            layoutParams.height = configuration.getInt("HEIGHT");
         }
-        invalidate(); // Redraw to show enabled/disabled state
+
+        setVisibility(isShownInLayout() ? VISIBLE : GONE);
+        requestLayout();
     }
 
 }

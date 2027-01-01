@@ -448,6 +448,9 @@ public class PreferenceConfiguration {
 
     public boolean enableKeyboardSquare;
 
+    // Gear on the stream that opens the layout editor of the special keys
+    public boolean showLayoutGear;
+
     //官方虚拟按钮风格
     public boolean enableOnScreenStyleOfficial;
 
@@ -1146,6 +1149,8 @@ public class PreferenceConfiguration {
         config.enableCommitText = prefs.getBoolean(CHECKBOX_ENABLE_COMMIT_TEXT, DEFAULT_ENABLE_COMMIT_TEXT);
 
         config.enableKeyboardSquare=prefs.getBoolean("checkbox_enable_keyboard_square",false);
+
+        config.showLayoutGear = prefs.getBoolean("checkbox_show_layout_gear", false);
 
         config.touchPadSensitivity=prefs.getInt("seekbar_touchpad_sensitivity_opacity",100);
 
