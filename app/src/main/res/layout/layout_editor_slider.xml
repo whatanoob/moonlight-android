@@ -38,8 +38,8 @@
             android:layout_height="match_parent"
             android:focusable="false"
             android:progressBackgroundTint="#FAFAFA"
-            android:progressTint="@color/layout_editor_accent"
-            android:thumbTint="@color/layout_editor_accent" />
+            android:progressTint="@color/overlay_accent"
+            android:thumbTint="@color/overlay_accent" />
     </FrameLayout>
 
     <ImageButton

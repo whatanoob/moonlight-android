@@ -47,7 +47,6 @@ import com.limelight.ui.GameGestures;
 import com.limelight.ui.StreamContainer;
 import com.limelight.utils.Dialog;
 import com.limelight.utils.ExternalDisplayControlActivity;
-import com.limelight.utils.MouseModeOption;
 import com.limelight.utils.PanZoomHandler;
 import com.limelight.utils.PerformanceDataTracker;
 import com.limelight.utils.ServerHelper;
@@ -132,6 +131,7 @@ import java.security.cert.X509Certificate;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Locale;
@@ -240,6 +240,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     private int modifierFlags = 0;
     private boolean grabbedInput = true;
     private boolean cursorVisible = false;
+    private int mouseMode;
     private boolean isPanZoomMode = false;
     private boolean synthClickPending = false;
     private boolean pointerSwiping = false;
@@ -1202,6 +1203,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         keyBoardController.toggleVisibility();
     }
 
+    public boolean isKeyboardControllerVisible() {
+        return keyBoardController != null && keyBoardController.shown;
+    }
+
     public void editKeyboardLayout() {
         if (keyBoardController == null) {
             initKeyboardController();
@@ -1230,6 +1235,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     //显示隐藏虚拟手柄控制器
+    public boolean isVirtualControllerVisible() {
+        return prefConfig.onscreenController;
+    }
+
     public void toggleVirtualController(){
         if (virtualController==null) {
             initVirtualController();
@@ -4224,8 +4233,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         conn.sendExecServerCmd(cmdId);
     }
 
-    public ArrayList<String> getServerCmds() {
-        return serverCommands;
+    public List<String> getServerCmds() {
+        return serverCommands != null ? serverCommands : Collections.emptyList();
     }
 
     public boolean isZoomModeEnabled() {
@@ -4360,70 +4369,47 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     /**
-     * Displays a dialog allowing the user to select a mouse input mode.
-     *
-     * Behavior:
-     * - On regular displays, all available mouse modes are shown.
-     * - On secondary displays (e.g. Samsung DeX), only a limited set of modes are allowed:
-     *   "Trackpad Natural", "Trackpad Gaming", and "Disabled".
-     * - An additional option to toggle the local mouse cursor is always included.
-     *
-     * When the user selects a mode:
-     * - If it's the toggle option, the local mouse cursor mode is toggled.
-     * - Otherwise, the selected mode is applied and saved to shared preferences.
-     *
-     * @param context The context to use to decide where to show the dialog.
+     * Mouse modes that can be used, as indices of R.array.mouse_mode_names. On secondary displays
+     * (e.g. Samsung DeX) these are only "Trackpad Natural", "Trackpad Gaming" and "Disabled".
      */
-    public void selectMouseMode(Context context){
-        String[] allModes = getResources().getStringArray(R.array.mouse_mode_names);
-
-        Set<String> allowedLabels = new HashSet<>(Arrays.asList(
+    public List<Integer> getMouseModes() {
+        String[] names = getResources().getStringArray(R.array.mouse_mode_names);
+        Set<String> allowedOnExternalDisplay = new HashSet<>(Arrays.asList(
                 getString(R.string.mouse_mode_track_pad_natural),
                 getString(R.string.mouse_mode_track_pad_gaming),
                 getString(R.string.mouse_mode_disabled)
         ));
 
-        List<MouseModeOption> options = new ArrayList<>();
-
-        for (int i = 0; i < allModes.length; i++) {
-            String label = allModes[i];
-            boolean isAllowed = !isOnExternalDisplay() || allowedLabels.contains(label);
-            if (isAllowed) {
-                options.add(new MouseModeOption(i, label));
+        List<Integer> modes = new ArrayList<>();
+        for (int i = 0; i < names.length; i++) {
+            if (!isOnExternalDisplay() || allowedOnExternalDisplay.contains(names[i])) {
+                modes.add(i);
             }
         }
+        return modes;
+    }
 
-        options.add(new MouseModeOption(-1, getString(R.string.toggle_local_mouse_cursor)));
+    public int getMouseMode() {
+        return mouseMode;
+    }
 
-        String[] labels = new String[options.size()];
-        for (int i = 0; i < options.size(); i++) {
-            labels[i] = options.get(i).label;
+    /** Applies a mouse mode, and keeps it for the next stream if the user wants that. */
+    public void setMouseMode(int mode) {
+        applyMouseMode(mode);
+        if (prefConfig.rememberMouseMode) {
+            ProfilesManager.getInstance().getOverlayingSharedPreferences(this)
+                    .edit()
+                    .putString("mouse_mode_list", String.valueOf(mode))
+                    .apply();
         }
-        final MouseModeOption[] optionArray = options.toArray(new MouseModeOption[0]);
+    }
 
-        new AlertDialog.Builder(context)
-                .setTitle(getString(R.string.game_menu_select_mouse_mode))
-                .setItems(labels, (dialog, which) -> {
-                    dialog.dismiss();
-                    MouseModeOption selected = optionArray[which];
-                    if (selected.index == -1) {
-                        toggleMouseLocalCursor();
-                    } else {
-                        applyMouseMode(selected.index);
-                        if (prefConfig.rememberMouseMode) {
-                            ProfilesManager.getInstance().getOverlayingSharedPreferences(this)
-                                    .edit()
-                                    .putString("mouse_mode_list", String.valueOf(selected.index))
-                                    .apply();
-                        }
-                    }
-                })
-                .create()
-                .show();
+    public boolean isMouseLocalCursorVisible() {
+        return cursorVisible;
     }
 
     //本地鼠标光标切换
-    private void toggleMouseLocalCursor(){
+    public void toggleMouseLocalCursor(){
         if (!grabbedInput) {
             inputCaptureProvider.enableCapture();
             grabbedInput = true;
@@ -4437,6 +4423,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void applyMouseMode(int mode) {
+        mouseMode = mode;
         switch (mode) {
             case 0: // Multi-touch
             prefConfig.enableMultiTouchScreen = true;
@@ -4478,6 +4465,18 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         updateZoomButtonAppearance();
     }
 
+    public String getAppName() {
+        return appName;
+    }
+
+    public String getPcName() {
+        return pcName;
+    }
+
+    public boolean isPerformanceOverlayEnabled() {
+        return prefConfig.enablePerfOverlay;
+    }
+
     public void toggleHUD() {
         prefConfig.enablePerfOverlay = !prefConfig.enablePerfOverlay;
         if (prefConfig.enablePerfOverlay) {
@@ -4497,6 +4496,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     //切换触控灵敏度开关
     public void switchTouchSensitivity(){
         prefConfig.enableTouchSensitivity = !prefConfig.enableTouchSensitivity;
+    }
+
+    public boolean isTouchSensitivityEnabled() {
+        return prefConfig.enableTouchSensitivity;
     }
 
     public void disconnect() {
@@ -4551,6 +4554,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private void updateFloatingButtonVisibility(boolean show) {
         floatingMenuButton.setVisibility(show ? View.VISIBLE : View.GONE);
+    }
+
+    public boolean isFloatingButtonVisible() {
+        return floatingMenuButton != null && floatingMenuButton.getVisibility() == View.VISIBLE;
     }
 
     public void toggleFloatingButtonVisibility() {
