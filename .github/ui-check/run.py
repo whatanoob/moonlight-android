@@ -3,6 +3,9 @@ from PIL import Image
 from device import *
 
 adb('root'); time.sleep(3); adb('wait-for-device')
+# The emulator is slow enough for other apps to stop responding
+sh('settings put global hide_error_dialogs 1')
+if find('Wait'): tap_on('Wait')
 sh('wm size 1220x2712'); sh('wm density 440')
 sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1')
 sh('settings put secure immersive_mode_confirmations confirmed', check=False)
