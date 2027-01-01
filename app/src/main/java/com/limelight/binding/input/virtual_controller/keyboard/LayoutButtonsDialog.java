@@ -14,6 +14,7 @@ import com.google.android.material.chip.ChipGroup;
 import com.limelight.R;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -96,6 +97,8 @@ final class LayoutButtonsDialog {
         for (keyBoardVirtualControllerElement button : editor.getAllButtons()) {
             groups.get(getGroup(button)).add(button);
         }
+        Collections.sort(groups.get(R.string.layout_editor_group_mouse),
+                (a, b) -> a.getDisplayName().compareTo(b.getDisplayName()));
         return groups;
     }
 

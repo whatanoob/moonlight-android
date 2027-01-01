@@ -72,6 +72,7 @@
         <item name="android:padding">8dp</item>
         <item name="android:scaleType">fitCenter</item>
         <item name="android:tint">@color/layout_editor_icon</item>
+        <item name="android:tintMode">src_in</item>
     </style>
 
     <!-- Labeled option in the toolbar of the layout editor -->

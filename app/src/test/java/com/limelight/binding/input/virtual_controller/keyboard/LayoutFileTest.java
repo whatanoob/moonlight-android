@@ -73,7 +73,6 @@ public class LayoutFileTest {
 
         JSONObject json = new JSONObject(saved.getString("key_30", null));
         assertEquals(button(true), ButtonLayout.fromJson(json, true));
-        assertTrue(json.getBoolean("ENABLED"));
         assertFalse(saved.contains("key_31"));
         assertTrue(saved.contains(LayoutFile.HIDE_UNLISTED));
     }

@@ -95,7 +95,8 @@ public abstract class keyBoardVirtualControllerElement extends View {
     */
 
     protected int getDefaultColor() {
-        return normalColor;
+        // Buttons can be set to be almost invisible, which would make them hard to edit
+        return virtualController.isEditing() ? normalColor | 0xFF000000 : normalColor;
     }
 
     protected int getDefaultStrokeWidth() {
@@ -226,7 +227,7 @@ public abstract class keyBoardVirtualControllerElement extends View {
     }
 
     public void loadConfiguration(JSONObject configuration) throws JSONException {
-        enabled = configuration.getBoolean("ENABLED");
+        enabled = configuration.optBoolean("ENABLED", true);
         hidden = configuration.optBoolean("HIDDEN", false);
 
         layout = ButtonLayout.fromJson(configuration, isShownInLayout());
