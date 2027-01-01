@@ -101,7 +101,7 @@ def holding_selects_several():
 @step
 def helpers_while_dragging():
     x, y = center('key_10'); tap(x, y); shot_while_dragging('07a_below_toolbar', x, y, x + 100, 180); tap_on('Undo')
-    x2, y2 = center('key_8'); shot_while_dragging('07b_guides', x, y, x + 300, y2 + 8); near('in a row with the other button', center('key_10')[1:], (y2,), 1); tap_on('Undo')
+    x2, y2 = center('key_8'); shot_while_dragging('07b_guides', x, y, x + 300, y2 + 25); near('in a row with the other button', center('key_10')[1:], (y2,), 1); tap_on('Undo')
 
 @step
 def toolbar_moves():
