@@ -1,0 +1,5 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/overlay_accent" android:state_activated="true" />
+    <item android:color="@color/overlay_accent" android:state_focused="true" />
+    <item android:color="#B0B2B8" />
+</selector>

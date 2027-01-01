@@ -57,7 +57,7 @@ final class LayoutEditorView extends View {
         density = context.getResources().getDisplayMetrics().density;
         touchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
 
-        int accent = ContextCompat.getColor(context, R.color.layout_editor_accent);
+        int accent = ContextCompat.getColor(context, R.color.overlay_accent);
         selectionPaint.setColor(accent);
         selectionPaint.setStyle(Paint.Style.STROKE);
         selectionPaint.setStrokeWidth(2 * density);
