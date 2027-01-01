@@ -8,7 +8,7 @@ def sub(path, *pairs):
 
 sub('app/src/main/java/com/limelight/Game.java',
     ('                conn.start(new LowLatencyAudioRenderer(Game.this, prefConfig.enableAudioFx),\n                        decoderRenderer, Game.this);',
-     '                spinner.dismiss();'),
+     '                spinner.dismiss();\n                hideSystemUi(200);'),
     ('        backgroundTouchView.setOnTouchListener(this);\n',
      '        backgroundTouchView.setOnTouchListener(this);\n'
      '        streamContainer.setForeground(new android.graphics.drawable.GradientDrawable(\n'

@@ -79,7 +79,7 @@ def menu_pages():
 @step
 def menu_with_a_controller():
     sh('input keyevent 4'); time.sleep(1)
-    for key in ('DPAD_DOWN', 'DPAD_UP', 'DPAD_UP'): sh(f'input gamepad keyevent {key}'); time.sleep(0.3)
+    for key in ('DPAD_UP', 'DPAD_UP'): sh(f'input gamepad keyevent {key}'); time.sleep(0.3)
     shot('m9_focus')
     for key in ('DPAD_UP', 'DPAD_UP', 'DPAD_RIGHT', 'DPAD_DOWN'): sh(f'input gamepad keyevent {key}'); time.sleep(0.3)
     shot('m10_focus_moved'); sh('input gamepad keyevent BUTTON_A'); time.sleep(1); shot('m11_pressed')
@@ -87,7 +87,7 @@ def menu_with_a_controller():
 
 @step
 def quitting():
-    reset(); start_stream(); sh('input keyevent 4'); time.sleep(1); tap_on('Stream'); tap_on('Quit Session', wait=1.5); shot('m12_quit'); tap_on('No')
+    reset(); start_stream(); sh('input keyevent 4'); time.sleep(1); tap_on('Stream'); tap_on('Quit Session', wait=1.5); shot('m12_quit'); tap_on('NO')
 
 @step
 def selecting():

@@ -81,7 +81,7 @@ def read_prefs(name):
 
 def start_stream(wait=6):
     sh(f'am start -W -n {PKG}/com.limelight.Game --es Host 10.0.2.2 --ei Port 47989 --ei HttpsPort 47984 '
-       '--es AppName Preview --ei AppId 1 --es UniqueId 0123456789ABCDEF --es UUID 0 --es PcName PC')
+       '--es AppName Preview --ei AppId 1 --es UniqueId 0123456789ABCDEF --es UUID 0 --es PcName Desk')
     time.sleep(wait)
 
 def stop_app():
