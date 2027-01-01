@@ -140,8 +140,6 @@ public class keyAnalogStickFree extends keyBoardVirtualControllerElement {
     private float touchDeadZone = 20;
     private float fDeadzoneSave = 0.01f;
 
-    protected String strStickSide = "L";
-
     private static double getMovementRadius(float x, float y) {
         return Math.sqrt(x * x + y * y);
     }
@@ -233,23 +231,20 @@ public class keyAnalogStickFree extends keyBoardVirtualControllerElement {
 
     @Override
     protected void onElementDraw(Canvas canvas) {
-        boolean bIsMoving = virtualController.getControllerMode() == KeyBoardController.ControllerMode.MoveButtons;
-        boolean bIsResizing = virtualController.getControllerMode() == KeyBoardController.ControllerMode.ResizeButtons;
-        boolean bIsEnable = virtualController.getControllerMode() == KeyBoardController.ControllerMode.DisableEnableButtons;
-
-        if (bIsMoving || bIsResizing || bIsEnable) {
-            canvas.drawColor(getDefaultColor());
-            paint.setColor(Color.WHITE);
-            int nWidth = getWidth();
-            int nHeight = getHeight();
-
-            paint.setStyle(Paint.Style.FILL);
-            paint.setTextSize(Math.min(nWidth, nHeight) / 2);
-            canvas.drawText(strStickSide, nWidth / 2, nHeight / 2, paint);
-        }
-
         paint.setStyle(Paint.Style.STROKE);
         paint.setStrokeWidth(getDefaultStrokeWidth());
+
+        if (virtualController.isEditing()) {
+            // The stick only appears where it is touched, so show the area that it covers
+            paint.setColor(getDefaultColor());
+            canvas.drawRect(0, 0, getWidth(), getHeight(), paint);
+
+            paint.setStyle(Paint.Style.FILL);
+            paint.setTextAlign(Paint.Align.CENTER);
+            paint.setTextSize(Math.min(getWidth(), getHeight()) / 5f);
+            canvas.drawText(getDisplayName(), getWidth() / 2f, getHeight() / 2f, paint);
+            paint.setStyle(Paint.Style.STROKE);
+        }
 
         if (bIsFingerOnScreen) {
             // set transparent background

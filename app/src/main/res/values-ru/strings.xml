@@ -89,7 +89,6 @@
     <string name="addpc_unknown_host">Не удалось найти ПК по указанному адресу. Убедитесь, что Вы не совершили ошибок во время его написания.</string>
     <string name="addpc_enter_ip">Вы должны ввести IP адрес</string>
     <!-- Preferences -->
-    <string name="keyboard_key_custom">%s (польз.)</string>
     <string name="category_basic_settings">Основные настройки</string>
     <string name="category_video_settings">Настройки видео</string>
     <string name="title_resolution_list">Разрешение</string>
@@ -592,16 +591,7 @@
     <string name="searchpreference_more">Ещё</string>
     <string name="searchpreference_clear_history">Очистить историю</string>
     <string name="searchpreference_no_results">Нет результатов</string>
-    <string name="keyboard_clear_all">Очистить всё</string>
-    <string name="keyboard_add_keys">Добавить клавиши</string>
-    <string name="keyboard_select_keys">Выберите клавиши для добавления</string>
-    <string name="keyboard_clear_all_confirm_title">Удалить все клавиши</string>
-    <string name="keyboard_clear_all_confirm_message">Вы уверены, что хотите скрыть все экранные элементы? Их можно вернуть в режиме настройки.</string>
-    <string name="keyboard_keys_added">%d клавиш успешно добавлено</string>
-    <string name="keyboard_duplicates_skipped">%d дубликатов пропущено</string>
     <string name="keyboard_configure_movable">Теперь можно переместить кнопку настроек.</string>
-    <string name="keyboard_load_error">Ошибка загрузки конфигурации клавиатуры: %s</string>
-    <string name="keyboard_add">Добавить</string>
     <string name="export_launcher_computer_details_incomplete">Невозможно экспортировать: данные о ПК неполны.</string>
     <string name="export_launcher_app_details_incomplete">Невозможно экспортировать: данные о приложении неполны.</string>
     <string name="failed_to_initiate_file_export">Не удалось начать экспорт файла: %s</string>

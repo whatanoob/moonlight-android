@@ -12,9 +12,8 @@ import android.content.SharedPreferences;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.view.KeyEvent;
+import android.view.View;
 import android.widget.Toast;
-
-import androidx.preference.PreferenceManager;
 
 import com.limelight.Game;
 import com.limelight.GameMenu;
@@ -39,6 +38,10 @@ import java.util.Set;
 public class KeyBoardControllerConfigurationLoader {
     public static final String OSC_PREFERENCE = "keyboard_axi_list";
     public static final String OSC_PREFERENCE_VALUE = "OSC_Keyboard";
+
+    // Default sizes, compared to the one of a button
+    private static final float PAD_SIZE_FACTOR = 2.5f;
+    private static final float TOUCHPAD_SIZE_FACTOR = 4;
 
     private static final Set<Integer> MODIFIER_KEY_CODES = new HashSet<>();
 
@@ -66,8 +69,44 @@ public class KeyBoardControllerConfigurationLoader {
         return result * 72 / height;
     }
 
+    /** @return the size of a button that was not resized, which doesn't depend on how the screen is rotated */
+    public static int getDefaultButtonSize(DisplayMetrics screen) {
+        int longSide = Math.max(screen.widthPixels, screen.heightPixels);
+        int shortSide = Math.min(screen.widthPixels, screen.heightPixels);
+        int size = screenScale(10, shortSide);
+        int maxSize = longSide / 18;
+        if (size > maxSize) {
+            size = screenScale(screenScaleSwitch(maxSize, shortSide), shortSide);
+        }
+        return size;
+    }
+
+    // Explains the abbreviations that are shown on the buttons
+    private static String getDisplayName(Context context, String elementId, String name) {
+        switch (elementId) {
+            case "m_1":
+                return context.getString(R.string.layout_button_left_click);
+            case "m_2":
+                return context.getString(R.string.layout_button_middle_click);
+            case "m_3":
+                return context.getString(R.string.layout_button_right_click);
+            case "m_s_3":
+                return context.getString(R.string.layout_button_right_click_lock);
+            case "m_9":
+                return context.getString(R.string.layout_button_touchpad_right);
+            case "m_10":
+                return context.getString(R.string.layout_button_touchpad);
+            case "m_11":
+                return context.getString(R.string.layout_button_touchpad_left);
+            default:
+                return name;
+        }
+    }
+
     public static KeyboardDigitalPadButton createDiaitalPadButton(String elementId, int keyCodeLeft, int keyCodeRight, int keyCodeUp, int keyCodeDown, final KeyBoardController controller, final Context context) {
         KeyboardDigitalPadButton button = new KeyboardDigitalPadButton(controller, context, elementId);
+        button.setDisplayName(context.getString(R.string.layout_button_dpad));
+        button.setDefaultSizeFactor(PAD_SIZE_FACTOR);
         button.addDigitalPadListener(new KeyboardDigitalPadButton.DigitalPadListener() {
             @Override
             public void onDirectionChange(int direction) {
@@ -116,6 +155,8 @@ public class KeyBoardControllerConfigurationLoader {
     public static KeyBoardAnalogStickButton createKeyBoardAnalogStickButton(final KeyBoardController controller, String elementId, final Context context, int[] keylist) {
 
         KeyBoardAnalogStickButton analogStick = new KeyBoardAnalogStickButton(controller, elementId, context, keylist);
+        analogStick.setDisplayName(context.getString(R.string.layout_button_stick));
+        analogStick.setDefaultSizeFactor(PAD_SIZE_FACTOR);
         analogStick.setListener(new KeyBoardAnalogStickButton.KeyBoardAnalogStickListener() {
             @Override
             public void onkeyEvent(int code, boolean isPress) {
@@ -132,6 +173,8 @@ public class KeyBoardControllerConfigurationLoader {
     private static KeyBoardAnalogStickButtonFree createKeyBoardAnalogStickButton2(final KeyBoardController controller, String elementId, final Context context, int[] keylist) {
 
         KeyBoardAnalogStickButtonFree analogStick = new KeyBoardAnalogStickButtonFree(controller, elementId, context, keylist);
+        analogStick.setDisplayName(context.getString(R.string.layout_button_stick));
+        analogStick.setDefaultSizeFactor(PAD_SIZE_FACTOR);
         analogStick.setListener(new KeyBoardAnalogStickButtonFree.KeyBoardAnalogStickListener() {
             @Override
             public void onkeyEvent(int code, boolean isPress) {
@@ -158,6 +201,7 @@ public class KeyBoardControllerConfigurationLoader {
         KeyBoardDigitalButton button = new KeyBoardDigitalButton(controller, elementId, layer, context);
         button.setText(text);
         button.setIcon(icon);
+        button.setDisplayName(getDisplayName(context, elementId, text));
 
         if (elementId.startsWith("m_s_") || elementId.startsWith("key_s_")) {
             button.setEnableSwitchDown(true);
@@ -231,6 +275,7 @@ public class KeyBoardControllerConfigurationLoader {
         KeyBoardDigitalButton button = new KeyBoardDigitalButton(controller, elementId, layer, context);
         button.setText(text);
         button.setIcon(icon);
+        button.setDisplayName(text);
 
         if (sticky) {
             button.addDigitalButtonListener(new KeyBoardDigitalButton.DigitalButtonListener() {
@@ -317,6 +362,7 @@ public class KeyBoardControllerConfigurationLoader {
         KeyBoardDigitalButton button = new KeyBoardDigitalButton(controller, elementId, layer, context);
         button.setText(text);
         button.setIcon(-1);
+        button.setDisplayName(text);
         button.setZoomKey(true);
         button.addDigitalButtonListener(new KeyBoardDigitalButton.DigitalButtonListener() {
             private boolean tapPending;
@@ -359,6 +405,8 @@ public class KeyBoardControllerConfigurationLoader {
         KeyBoardTouchPadButton button = new KeyBoardTouchPadButton(controller, elementId, layer, context);
         button.setText(text);
         button.setIcon(icon);
+        button.setDisplayName(getDisplayName(context, elementId, text));
+        button.setDefaultSizeFactor(TOUCHPAD_SIZE_FACTOR);
         button.addDigitalButtonListener(new KeyBoardTouchPadButton.DigitalButtonListener() {
             @Override
             public void onClick() {
@@ -595,9 +643,11 @@ public class KeyBoardControllerConfigurationLoader {
 
     public static void saveProfile(final KeyBoardController controller,
                                    final Context context) {
-        String name = PreferenceManager.getDefaultSharedPreferences(context).getString(OSC_PREFERENCE, OSC_PREFERENCE_VALUE);
+        String name = controller.getProfiles().getActive();
 
         SharedPreferences.Editor prefEditor = context.getSharedPreferences(name, Activity.MODE_PRIVATE).edit();
+        // All buttons are listed from now on
+        prefEditor.remove(LayoutFile.HIDE_UNLISTED);
 
         for (keyBoardVirtualControllerElement element : controller.getElements()) {
             String prefKey = "" + element.elementId;
@@ -611,9 +661,10 @@ public class KeyBoardControllerConfigurationLoader {
     }
 
     public static void loadFromPreferences(final KeyBoardController controller, final Context context) {
-        String name = PreferenceManager.getDefaultSharedPreferences(context).getString(OSC_PREFERENCE, OSC_PREFERENCE_VALUE);
+        String name = controller.getProfiles().getActive();
 
         SharedPreferences pref = context.getSharedPreferences(name, Activity.MODE_PRIVATE);
+        boolean hideUnlisted = pref.contains(LayoutFile.HIDE_UNLISTED);
 
         for (keyBoardVirtualControllerElement element : controller.getElements()) {
             String prefKey = "" + element.elementId;
@@ -628,6 +679,9 @@ public class KeyBoardControllerConfigurationLoader {
                     // Remove the corrupt element from the preferences
                     pref.edit().remove(prefKey).apply();
                 }
+            } else if (hideUnlisted) {
+                element.hidden = true;
+                element.setVisibility(View.GONE);
             }
         }
     }
