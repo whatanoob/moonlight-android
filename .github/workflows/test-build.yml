@@ -62,5 +62,9 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - name: Run the pan/zoom mapping test
-        run: ./gradlew --no-daemon testNonRoot_gameDebugUnitTest --tests "com.limelight.utils.PanZoomHandlerTest"
+      - name: Run the tests of the changed parts
+        run: >
+          ./gradlew --no-daemon testNonRoot_gameDebugUnitTest
+          --tests "com.limelight.utils.PanZoomHandlerTest"
+          --tests "com.limelight.binding.input.virtual_controller.keyboard.*"
+          --tests "com.limelight.preferences.SettingsBackupTest"
