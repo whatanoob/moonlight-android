@@ -9,6 +9,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -37,12 +38,17 @@ public class LayoutGridTest {
     }
 
     @Test
-    public void snapsToAnotherButtonThatIsCloserThanTheGrid() {
-        List<ButtonLayout> others = Collections.singletonList(new ButtonLayout(0.254f, 0.329f, 1, 1, true));
+    public void otherButtonsComeBeforeTheGrid() {
+        List<ButtonLayout> others = Arrays.asList(
+                new ButtonLayout(0.254f, 0.329f, 1, 1, true),
+                new ButtonLayout(0.258f, 0.8f, 1, 1, true));
 
-        assertEquals(0.254f, grid.snapX(0.2532f, others), DELTA);
-        assertEquals(0.25f, grid.snapX(0.2512f, others), DELTA);
-        assertEquals(0.329f, grid.snapY(0.3283f, others), DELTA);
+        assertEquals(0.254f, grid.snapX(0.2501f, others), DELTA);
+        assertEquals(0.254f, grid.snapX(0.2555f, others), DELTA);
+        assertEquals(0.258f, grid.snapX(0.2565f, others), DELTA);
+        assertEquals(0.25f, grid.snapX(0.2485f, others), DELTA);
+        assertEquals(0.329f, grid.snapY(0.3201f, others), DELTA);
+        assertEquals(0.32f, grid.snapY(0.3185f, others), DELTA);
     }
 
     @Test

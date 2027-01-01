@@ -27,25 +27,26 @@ final class LayoutGrid {
         return cellSize;
     }
 
-    /** @return the closest grid line, or the center of one of the other buttons if that is closer */
+    /** @return the center of another button that is less than half a cell away, or the closest grid line */
     float snapX(float x, List<ButtonLayout> others) {
-        float snapped = snap(x, screenWidth, 0);
+        float snapped = Float.NaN;
         for (ButtonLayout other : others) {
-            if (Math.abs(other.x - x) < Math.abs(snapped - x)) {
-                snapped = other.x;
-            }
+            snapped = getCloser(x, snapped, other.x, screenWidth);
         }
-        return snapped;
+        return Float.isNaN(snapped) ? snap(x, screenWidth, 0) : snapped;
     }
 
     float snapY(float y, List<ButtonLayout> others) {
-        float snapped = snap(y, screenHeight, 0);
+        float snapped = Float.NaN;
         for (ButtonLayout other : others) {
-            if (Math.abs(other.y - y) < Math.abs(snapped - y)) {
-                snapped = other.y;
-            }
+            snapped = getCloser(y, snapped, other.y, screenHeight);
         }
-        return snapped;
+        return Float.isNaN(snapped) ? snap(y, screenHeight, 0) : snapped;
+    }
+
+    private float getCloser(float position, float closest, float candidate, int length) {
+        float limit = Float.isNaN(closest) ? cellSize / length / 2 : Math.abs(closest - position);
+        return Math.abs(candidate - position) < limit ? candidate : closest;
     }
 
     /** @return the next grid line in a direction, which is less than a cell away from a button that is off the grid */

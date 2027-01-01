@@ -101,7 +101,7 @@ public abstract class keyBoardVirtualControllerElement extends View {
 
     protected int getDefaultStrokeWidth() {
         DisplayMetrics screen = getResources().getDisplayMetrics();
-        return (int)(screen.heightPixels*0.004f);
+        return (int)(Math.min(screen.widthPixels, screen.heightPixels)*0.004f);
     }
 
     @Override
