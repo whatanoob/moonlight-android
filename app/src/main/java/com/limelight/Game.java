@@ -1996,6 +1996,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         SpinnerDialog.closeDialogs(this);
         Dialog.closeDialogs();
+        hideGameMenu();
 
         if (virtualController != null) {
             virtualController.hide();
