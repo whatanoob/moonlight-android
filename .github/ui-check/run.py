@@ -46,6 +46,12 @@ def near(what, actual, wanted, tolerance=3):
     ok = all(abs(a - b) <= tolerance for a, b in zip(actual, wanted))
     print(('PASS ' if ok else 'FAIL ') + what + f' ({actual} ~ {wanted})', flush=True)
 
+def shot_while_dragging(name, x1, y1, x2, y2):
+    # The finger arrives after 1 second and then stays there
+    script = f'input motionevent DOWN {x1:.0f} {y1:.0f}; ' + ''.join(
+        f'input motionevent MOVE {x1 + (x2 - x1) * i / 12:.0f} {y1 + (y2 - y1) * i / 12:.0f}; ' for i in range(1, 13))
+    sh(script); shot(name); sh(f'input motionevent UP {x2:.0f} {y2:.0f}'); time.sleep(0.6)
+
 def step(action):
     print(f'-- {action.__name__}', flush=True)
     try:
@@ -88,10 +94,14 @@ def moving_from_empty_space():
 @step
 def holding_selects_several():
     tap(*center('key_8')); hold(*center('m_3')); shot('06_two_selected'); expect('two are selected', '2 buttons' in texts(), True)
-    sh('input swipe %d %d %d %d 3000 & sleep 2; screencap -p /data/local/tmp/drag.png; wait' % (*center('key_8'), center('key_8')[0] + 500, center('key_8')[1] - 300))
-    img = Image.open(io.BytesIO(adb('exec-out', 'cat /data/local/tmp/drag.png', binary=True))).convert('RGB').resize((1500, 675)); out = io.BytesIO(); img.save(out, 'JPEG', quality=82); emit('07_dragging_two.jpg', out.getvalue())
+    x, y = center('key_8'); shot_while_dragging('07_dragging_two', x, y, x + 500, y - 300)
     a, b = center('key_8'), center('m_3'); near('they move together', (b[0] - a[0], b[1] - a[1]), (0, 260), 2)
     tap_on('Undo')
+
+@step
+def helpers_while_dragging():
+    x, y = center('key_10'); tap(x, y); shot_while_dragging('07a_below_toolbar', x, y, x + 100, 180); tap_on('Undo')
+    x2, y2 = center('key_8'); shot_while_dragging('07b_guides', x, y, x + 300, y2 + 8); near('in a row with the other button', center('key_10')[1:], (y2,), 1); tap_on('Undo')
 
 @step
 def toolbar_moves():
@@ -129,6 +139,8 @@ def copying_to_an_own_layout():
     near('pasted at the same place', (saved('key_66', own)['X'], saved('key_66', own)['Y']), (saved('key_66')['X'], saved('key_66')['Y']), 0.0001)
     tap_on('Undo'); shot('15_paste_undone'); tap_on('Redo'); tap_on('More'); tap_on('Restore the original layout', wait=1.5); shot('16_original'); tap_on('Undo', wait=1)
     tap_on('Done'); shot('17_done')
+    before = saved('key_66', own); open_editor(); tap(*center('key_66', own)); tap_on('Remove'); tap_on('Done'); expect('removed', saved('key_66', own)['HIDDEN'], True)
+    open_editor(); tap_on('Undo'); tap_on('Done'); expect('can be undone after opening the editor again', saved('key_66', own), before)
 
 @step
 def zoom_key():
@@ -150,7 +162,12 @@ def importing_a_file():
 
 @step
 def portrait():
-    open_editor(); sh('input keyevent 4'); sh('settings put system user_rotation 0'); time.sleep(3); shot('24_rotated'); sh('settings put system user_rotation 1'); time.sleep(2)
+    reset(); start_stream(); open_editor(); tap(*center('key_61')); tap_on('Position'); tap_on('Move left'); tap_on('Undo'); tap_on('Done')
+    sh('input keyevent 4'); time.sleep(1.2); swipe(1356, 900, 1356, 300); tap_on('Rotate Screen', wait=4); shot('24_rotated')
+    open_editor(); time.sleep(1); shot('24a_editing_rotated'); tap_on('Done')
+    sh('input keyevent 4'); time.sleep(1.2)
+    if not find('Rotate Screen'): swipe(600, 1800, 600, 900)
+    tap_on('Rotate Screen', wait=4); shot('24b_rotated_back')
 
 @step
 def gear_setting():
