@@ -9,7 +9,6 @@ if find('Wait'): tap_on('Wait')
 sh('wm size 1220x2712'); sh('wm density 440')
 sh('settings put system accelerometer_rotation 0'); sh('settings put system user_rotation 1')
 sh('settings put secure immersive_mode_confirmations confirmed', check=False)
-print(sh('cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.noCutout', check=False))
 adb('install', '-r', glob.glob('app/build/outputs/apk/nonRoot_game/debug/*x86_64*.apk')[0])
 sh(f'am start -W -n {PKG}/com.limelight.PcView', check=False); time.sleep(8)
 stop_app()
@@ -58,7 +57,9 @@ def step(action):
 
 @step
 def selecting():
-    reset(); start_stream(); open_editor(); shot('01_open')
+    reset(); start_stream()
+    print([n.get('bounds') for n in nodes() if n.get('resource-id') == 'android:id/content'])
+    open_editor(); shot('01_open')
     tap(*center('key_61')); expect('tapped button is selected', 'Tab' in texts(), True)
     tap_on('Exact values')
     value = [n for n in nodes() if (n.get('text') or '').endswith('×')][0]
@@ -139,8 +140,10 @@ def importing_a_file():
     file = {'layoutVersion': 2, 'buttons': {'key_66': {'X': 0.5, 'Y': 0.5, 'SCALE_X': 2, 'SCALE_Y': 2}, 'custom_new': {'X': 0.25, 'Y': 0.5}},
             'customKeys': [{'id': 'new', 'name': 'New', 'keys': ['0x41']}]}
     open('/tmp/shared_layout.json', 'w').write(json.dumps(file)); adb('push', '/tmp/shared_layout.json', '/sdcard/Download/shared_layout.json')
-    sh('content call --method scan_file --uri content://media --arg /sdcard/Download/shared_layout.json', check=False); time.sleep(2)
+    print(sh('content call --uri content://media --method scan_file --arg /storage/emulated/0/Download/shared_layout.json', check=False)); time.sleep(2)
     open_editor(); tap_on('More'); tap_on('Import from a file', wait=1); tap_on('OK', wait=4)
+    if not find('shared_layout.json'):
+        tap_on('Show roots', wait=1.5); tap_on('Downloads', wait=2)
     if not tap_on('shared_layout.json', wait=7): shot('22_picker')
     shot('23_imported'); print(sh('dumpsys activity activities | grep -E "ResumedActivity|Hist "', check=False))
     print(read_prefs('OSC_Keyboard_app_0_1')[:700])

@@ -89,4 +89,5 @@ def stop_app():
 
 def crashes():
     log = adb('logcat', '-d', '-b', 'crash', check=False)
-    print('== crash log ==\n' + (log[-6000:] if log.strip() else 'none'))
+    ours = [part for part in log.split('FATAL EXCEPTION') if PKG in part]
+    print('== crash log ==\n' + ('\n'.join(part[:6000] for part in ours) or 'none'))
