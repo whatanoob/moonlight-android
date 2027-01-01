@@ -1,0 +1,66 @@
+# Builds a sideloadable test APK. Keep this branch out of pull requests.
+name: Test build
+
+on:
+  push:
+    branches: ["test-build/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install NDK and platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "platforms;android-36"
+      - name: Reuse the same test signing key, so new test builds install as updates
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: test-signing-key
+      - name: Create the test signing key if there is none yet
+        run: |
+          mkdir -p ~/.android
+          [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          keytool -list -keystore ~/.android/debug.keystore -storepass android
+      - name: Give the test app its own name and ID so it installs next to Artemide
+        run: |
+          sed -i 's/applicationIdSuffix "\.perf"/applicationIdSuffix ".test"/; s/"Artemide\( (\(Root\|Game\))\)\?"/"Artemide Test\1"/' app/build.gradle
+          grep -n '"\.test"\|Artemide Test' app/build.gradle
+      - name: Build
+        env:
+          ANDROID_USER_HOME: /home/runner/.android
+        run: |
+          ./gradlew --no-daemon assembleNonRoot_gamePerf
+          "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs app/build/outputs/apk/nonRoot_game/perf/*arm64-v8a*.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artemide-test-arm64
+          path: app/build/outputs/apk/**/*arm64-v8a*.apk
+          if-no-files-found: error
+
+  unit-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Run the pan/zoom mapping test
+        run: ./gradlew --no-daemon testNonRoot_gameDebugUnitTest --tests "com.limelight.utils.PanZoomHandlerTest"
