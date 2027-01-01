@@ -23,6 +23,7 @@ import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
 import com.limelight.binding.input.virtual_controller.VirtualController;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardController;
+import com.limelight.binding.input.virtual_controller.keyboard.LayoutProfiles;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardLayoutController;
 import com.limelight.binding.video.CrashListener;
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
@@ -86,6 +87,7 @@ import android.os.IBinder;
 import android.os.PersistableBundle;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
+import android.text.TextUtils;
 import android.util.Rational;
 import android.view.Display;
 import android.view.Gravity;
@@ -1165,7 +1167,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void initKeyboardController(){
-        keyBoardController = new KeyBoardController(conn,(FrameLayout)rootView, this);
+        // Some hosts only number their apps
+        String appKey = TextUtils.isEmpty(appUUID)
+                ? getIntent().getStringExtra(EXTRA_PC_UUID) + "_" + appId
+                : appUUID;
+        keyBoardController = new KeyBoardController(conn, (FrameLayout)rootView, this,
+                new LayoutProfiles(this, appKey, appName));
         keyBoardController.refreshLayout();
         keyBoardController.show();
     }
@@ -1193,6 +1200,21 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             return;
         }
         keyBoardController.toggleVisibility();
+    }
+
+    public void editKeyboardLayout() {
+        if (keyBoardController == null) {
+            initKeyboardController();
+        }
+        keyBoardController.openEditor();
+    }
+
+    private boolean closeKeyboardLayoutEditor() {
+        if (keyBoardController == null || !keyBoardController.isEditing()) {
+            return false;
+        }
+        keyBoardController.closeEditor();
+        return true;
     }
 
     public void toggleFullKeyboard() {
@@ -4188,6 +4210,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void onBackPressed() {
+        if (closeKeyboardLayoutEditor()) {
+            return;
+        }
         if(prefConfig.enableBackMenu){
             showGameMenu(null);
             return;
@@ -4506,6 +4531,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void showGameMenu(GameInputDevice device) {
+        if (closeKeyboardLayoutEditor()) {
+            return;
+        }
         if(isOnExternalDisplay()) {
             ExternalDisplayControlActivity.toggleGameMenu();
         } else {

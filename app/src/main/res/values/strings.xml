@@ -676,17 +676,7 @@
     <string name="searchpreference_no_results">No results</string>
 
     <!-- Keyboard -->
-    <string name="keyboard_clear_all">Clear All</string>
-    <string name="keyboard_add_keys">Add Keys</string>
-    <string name="keyboard_select_keys">Select Keys to Add</string>
-    <string name="keyboard_clear_all_confirm_title">Clear All Keys</string>
-    <string name="keyboard_clear_all_confirm_message">Are you sure you want to hide all on-screen controls? You can add them back later in configuration mode.</string>
-    <string name="keyboard_keys_added">%d keys added successfully</string>
-    <string name="keyboard_duplicates_skipped">%d duplicates were skipped</string>
     <string name="keyboard_configure_movable">You can now move the settings button.</string>
-    <string name="keyboard_load_error">Error loading keyboard configuration: %s</string>
-    <string name="keyboard_add">Add</string>
-    <string name="keyboard_key_custom">%s (Custom)</string>
 
     <!-- Compliance -->
     <string name="category_basic_settings" />
@@ -885,4 +875,72 @@
     <string name="backup_unsupported_pairing">Paired computers (unsupported or incomplete)</string>
     <string name="backup_import_rest">Import the rest</string>
     <string name="backup_import_rolled_back">Import failed, your previous settings were kept: %1$s</string>
+
+    <!-- Layout editor for the special keys -->
+    <string name="title_show_layout_gear">Show the layout editor button</string>
+    <string name="summary_show_layout_gear">Keep a gear on the stream that opens the layout editor. It can also be opened from the menu that the back button shows.</string>
+    <string name="game_menu_edit_layout">Edit layout</string>
+    <string name="layout_editor_done">Done</string>
+    <string name="layout_editor_undo">Undo</string>
+    <string name="layout_editor_redo">Redo</string>
+    <string name="layout_editor_add">Add or remove buttons</string>
+    <string name="layout_editor_grid">Snap to the grid</string>
+    <string name="layout_editor_more">More</string>
+    <string name="layout_editor_hint">Tap a button to change it, or drag across several to change them together.</string>
+    <string name="layout_editor_several">%d buttons</string>
+    <string name="layout_editor_size">Size</string>
+    <string name="layout_editor_position">Position</string>
+    <string name="layout_editor_remove">Remove</string>
+    <string name="layout_editor_expand">Exact values</string>
+    <string name="layout_editor_width">Width</string>
+    <string name="layout_editor_height">Height</string>
+    <string name="layout_editor_smaller">Smaller</string>
+    <string name="layout_editor_bigger">Bigger</string>
+    <string name="layout_editor_keep_shape">Keep shape</string>
+    <string name="layout_editor_reset_size">Reset</string>
+    <string name="layout_editor_same_size">Same size</string>
+    <string name="layout_editor_x">Across</string>
+    <string name="layout_editor_y">Down</string>
+    <string name="layout_editor_position_value">%1$s across, %2$s down</string>
+    <string name="layout_editor_move_left">Move left</string>
+    <string name="layout_editor_move_right">Move right</string>
+    <string name="layout_editor_move_up">Move up</string>
+    <string name="layout_editor_move_down">Move down</string>
+    <string name="layout_editor_align_left">Line up on the left</string>
+    <string name="layout_editor_align_center">Line up in a column</string>
+    <string name="layout_editor_align_right">Line up on the right</string>
+    <string name="layout_editor_align_top">Line up at the top</string>
+    <string name="layout_editor_align_middle">Line up in a row</string>
+    <string name="layout_editor_align_bottom">Line up at the bottom</string>
+    <string name="layout_editor_space_across">Space evenly across</string>
+    <string name="layout_editor_space_down">Space evenly down</string>
+    <string name="layout_editor_group_custom">Custom keys</string>
+    <string name="layout_editor_group_mouse">Mouse and sticks</string>
+    <string name="layout_editor_group_special">Special keys</string>
+    <string name="layout_editor_group_letters">Letters</string>
+    <string name="layout_editor_group_numbers">Numbers</string>
+    <string name="layout_editor_group_function">Function keys</string>
+    <string name="layout_editor_layout_shared">Layout: all apps (%s)</string>
+    <string name="layout_editor_layout_own">Layout: only %s</string>
+    <string name="layout_editor_layout_profile">Layout: %s</string>
+    <string name="layout_editor_choose_layout">Layout for %s</string>
+    <string name="layout_editor_choose_shared">Same as the other apps (%s)</string>
+    <string name="layout_editor_choose_own">Its own layout</string>
+    <string name="layout_editor_copy">Copy layout</string>
+    <string name="layout_editor_copied">Layout copied. It can be pasted on any screen size.</string>
+    <string name="layout_editor_paste">Paste layout</string>
+    <string name="layout_editor_paste_failed">There is no layout on the clipboard.</string>
+    <string name="layout_editor_import">Import from a file</string>
+    <string name="layout_editor_import_message">The stream closes while you choose a file, and opens again by itself afterwards.</string>
+    <string name="layout_editor_remove_all">Remove all buttons</string>
+    <string name="layout_editor_restore">Restore the original layout</string>
+    <string name="layout_button_dpad">D-pad</string>
+    <string name="layout_button_stick">Stick</string>
+    <string name="layout_button_left_click">Left click</string>
+    <string name="layout_button_right_click">Right click</string>
+    <string name="layout_button_right_click_lock">Right click lock</string>
+    <string name="layout_button_middle_click">Middle click</string>
+    <string name="layout_button_touchpad">Touchpad</string>
+    <string name="layout_button_touchpad_left">Touchpad (left drag)</string>
+    <string name="layout_button_touchpad_right">Touchpad (right drag)</string>
 </resources>
