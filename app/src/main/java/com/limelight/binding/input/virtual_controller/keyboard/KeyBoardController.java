@@ -357,6 +357,17 @@ public class KeyBoardController {
         // Apply default layout
         KeyBoardControllerConfigurationLoader.createDefaultLayout(this, context, conn);
         KeyBoardControllerConfigurationLoader.loadFromPreferences(this, context);
+        updateZoomKeys();
+    }
+
+    // Keeps the zoom key whose view is shown highlighted
+    public void updateZoomKeys() {
+        String activeKey = ((Game) context).getActiveZoomKey();
+        for (keyBoardVirtualControllerElement element : elements) {
+            if (element instanceof KeyBoardDigitalButton && ((KeyBoardDigitalButton) element).isZoomKey()) {
+                ((KeyBoardDigitalButton) element).setSticky(element.elementId.equals(activeKey));
+            }
+        }
     }
 
     public ControllerMode getControllerMode() {

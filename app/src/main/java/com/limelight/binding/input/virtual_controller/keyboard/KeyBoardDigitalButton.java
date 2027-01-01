@@ -56,12 +56,15 @@ public class KeyBoardDigitalButton extends keyBoardVirtualControllerElement {
         }
     };
 
+    private static final int PRESSED_LABEL_COLOR = 0xE6202020;
+
     private final Paint paint = new Paint();
     private final RectF rect = new RectF();
 
     private int layer;
     private KeyBoardDigitalButton movingButton = null;
     private boolean sticky = false;
+    private boolean zoomKey = false;
 
     boolean inRange(float x, float y) {
         return (this.getX() < x && this.getX() + this.getWidth() > x) &&
@@ -140,10 +143,19 @@ public class KeyBoardDigitalButton extends keyBoardVirtualControllerElement {
 
     public void setSticky(boolean sticky) {
         this.sticky = sticky;
+        invalidate();
     }
 
     public boolean isSticky() {
         return this.sticky;
+    }
+
+    public void setZoomKey(boolean zoomKey) {
+        this.zoomKey = zoomKey;
+    }
+
+    public boolean isZoomKey() {
+        return this.zoomKey;
     }
 
     @Override
@@ -176,6 +188,10 @@ public class KeyBoardDigitalButton extends keyBoardVirtualControllerElement {
             d.setBounds(5, 5, getWidth() - 5, getHeight() - 5);
             d.draw(canvas);
         } else {
+            if (shouldSetPressed && Color.alpha(pressedColor) >= 128) {
+                // Keep the label readable on top of the filled button
+                paint.setColor(PRESSED_LABEL_COLOR);
+            }
             paint.setStyle(Paint.Style.FILL_AND_STROKE);
             paint.setStrokeWidth(getDefaultStrokeWidth()/2);
             canvas.drawText(text, getPercent(getWidth(), 50), getPercent(getHeight(), 63), paint);
