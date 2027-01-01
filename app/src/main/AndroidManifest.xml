@@ -216,6 +216,14 @@
                 android:value="true" />
         </activity>
 
+        <!-- Takes the place of the stream while a layout is imported from a file -->
+        <activity
+            android:name=".binding.input.virtual_controller.keyboard.LayoutImportActivity"
+            android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
+            android:excludeFromRecents="true"
+            android:exported="false"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <service
             android:name=".discovery.DiscoveryService"
             android:label="mDNS PC Auto-Discovery Service" />

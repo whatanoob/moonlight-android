@@ -1,0 +1,85 @@
+package com.limelight.binding.input.virtual_controller.keyboard;
+
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+import static org.junit.Assert.assertArrayEquals;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+public class LayoutGridTest {
+    private static final int WIDTH = 2000;
+    private static final int HEIGHT = 1000;
+    private static final float DELTA = 0.0001f;
+    private static final List<ButtonLayout> NO_OTHERS = Collections.emptyList();
+
+    private final LayoutGrid grid = new LayoutGrid(WIDTH, HEIGHT);
+
+    @Test
+    public void cellsAreSquareAndCentered() {
+        assertEquals(20, grid.getCellSize(), DELTA);
+        assertEquals(0.5f, grid.snapX(0.503f, NO_OTHERS), DELTA);
+        assertEquals(0.5f, grid.snapY(0.508f, NO_OTHERS), DELTA);
+        // A cell is 1% of the width, but 2% of the height
+        assertEquals(0.51f, grid.snapX(0.506f, NO_OTHERS), DELTA);
+        assertEquals(0.52f, grid.snapY(0.513f, NO_OTHERS), DELTA);
+    }
+
+    @Test
+    public void snapsToAnotherButtonThatIsCloserThanTheGrid() {
+        List<ButtonLayout> others = Collections.singletonList(new ButtonLayout(0.254f, 0.329f, 1, 1, true));
+
+        assertEquals(0.254f, grid.snapX(0.2532f, others), DELTA);
+        assertEquals(0.25f, grid.snapX(0.2512f, others), DELTA);
+        assertEquals(0.329f, grid.snapY(0.3283f, others), DELTA);
+    }
+
+    @Test
+    public void stepsMoveToTheNextLine() {
+        assertEquals(0.51f, grid.stepX(0.5f, 1), DELTA);
+        assertEquals(0.49f, grid.stepX(0.5f, -1), DELTA);
+        // From between two lines
+        assertEquals(0.51f, grid.stepX(0.503f, 1), DELTA);
+        assertEquals(0.5f, grid.stepX(0.503f, -1), DELTA);
+        assertEquals(0.51f, grid.stepX(0.507f, 1), DELTA);
+        assertEquals(0.5f, grid.stepX(0.507f, -1), DELTA);
+    }
+
+    @Test
+    public void everyStepMovesDespiteRounding() {
+        // A size for which positions on the grid can't be saved exactly
+        LayoutGrid uneven = new LayoutGrid(2712, 1220);
+        ButtonLayout button = new ButtonLayout(0.5f, 0.5f, 1, 1, true);
+        for (int i = 1; i <= 20; i++) {
+            button = button.withPosition(uneven.stepX(button.x, 1), uneven.stepY(button.y, -1));
+            assertEquals(1356 + i * 27.12f, button.x * 2712, 0.5f);
+            assertEquals(610 - i * 27.12f, button.y * 1220, 0.5f);
+        }
+    }
+
+    @Test
+    public void newButtonsGoToTheClosestFreeSpot() {
+        List<float[]> taken = new ArrayList<>();
+        assertArrayEquals(new float[]{0.5f, 0.5f}, grid.findFreeSpot(100, 100, taken), DELTA);
+
+        for (int i = 0; i < 20; i++) {
+            float[] spot = grid.findFreeSpot(100, 100, taken);
+            float x = spot[0] * WIDTH;
+            float y = spot[1] * HEIGHT;
+            for (float[] other : taken) {
+                assertTrue(x + 50 <= other[0] || x - 50 >= other[2] || y + 50 <= other[1] || y - 50 >= other[3]);
+            }
+            taken.add(new float[]{x - 50, y - 50, x + 50, y + 50});
+        }
+    }
+
+    @Test
+    public void newButtonsGoToTheMiddleOfAFullScreen() {
+        List<float[]> taken = Collections.singletonList(new float[]{0, 0, WIDTH, HEIGHT});
+
+        assertArrayEquals(new float[]{0.5f, 0.5f}, grid.findFreeSpot(100, 100, taken), DELTA);
+    }
+}

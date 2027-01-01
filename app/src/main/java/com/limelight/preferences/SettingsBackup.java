@@ -8,6 +8,7 @@ import android.util.Base64;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
+import com.limelight.binding.input.virtual_controller.keyboard.LayoutProfiles;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -113,8 +114,9 @@ public final class SettingsBackup {
      * Other files of the app (caches, markers of libraries...) are never exported nor touched
      * by an import.
      */
-    private static Set<String> supportedGroups() {
+    private static Set<String> supportedGroups(Context context) {
         Set<String> names = new HashSet<>(KNOWN_PREF_FILES);
+        names.addAll(LayoutProfiles.getAppLayoutFiles(context));
         names.add(DEFAULT_PREFS);
         return names;
     }
@@ -194,7 +196,7 @@ public final class SettingsBackup {
 
     public static JSONObject export(Context context) throws JSONException, IOException {
         JSONObject prefs = new JSONObject();
-        for (String name : supportedGroups()) {
+        for (String name : supportedGroups(context)) {
             SharedPreferences sp = openPrefs(context, name);
             if (!sp.getAll().isEmpty()) {
                 prefs.put(name, exportPrefs(sp));
@@ -376,7 +378,8 @@ public final class SettingsBackup {
                 continue;
             }
             JSONObject values = prefs.optJSONObject(name);
-            if (values == null || (!DEFAULT_PREFS.equals(name) && !KNOWN_PREF_FILES.contains(name))) {
+            if (values == null || (!DEFAULT_PREFS.equals(name) && !KNOWN_PREF_FILES.contains(name)
+                    && !LayoutProfiles.isAppLayoutFile(name))) {
                 unsupported.add(context.getString(R.string.backup_unsupported_group, name));
                 continue;
             }
@@ -460,7 +463,9 @@ public final class SettingsBackup {
         JSONObject prefs = backup.getJSONObject("prefs");
 
         // Every supported settings file is replaced, even the ones that aren't in the backup
-        for (String name : supportedGroups()) {
+        Set<String> groups = supportedGroups(context);
+        groups.addAll(plan.acceptedKeys.keySet());
+        for (String name : groups) {
             SharedPreferences.Editor editor = openPrefs(context, name).edit().clear();
             JSONObject values = prefs.optJSONObject(name);
             Set<String> accepted = plan.acceptedKeys.get(name);

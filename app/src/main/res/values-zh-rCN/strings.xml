@@ -622,17 +622,7 @@
     <string name="email_prefix_message">"\n        请按原样将此邮件发送至 artemistics.logs@gmail.com 以帮助社区。\n\n        您分享的性能数据将会帮助改进和扩充以下地址的统计数据：\n\n        https://tinyurl.com/artemis-performance\n\n\n    "</string>
 
     <!-- Keyboard -->
-    <string name="keyboard_clear_all">清除全部</string>
-    <string name="keyboard_add_keys">添加按键</string>
-    <string name="keyboard_select_keys">选择要添加的按键</string>
-    <string name="keyboard_clear_all_confirm_title">清除全部按键</string>
-    <string name="keyboard_clear_all_confirm_message">确定要移除全部按键吗？</string>
-    <string name="keyboard_add">添加</string>
     <string name="keyboard_configure_movable">设置按钮已可移动</string>
-    <string name="keyboard_keys_added">%d 个按键已成功添加</string>
-    <string name="keyboard_duplicates_skipped">%d 个重复按键已跳过</string>
-    <string name="keyboard_load_error">加载键盘配置错误：%s</string>
-    <string name="keyboard_key_custom">%s （自定义）</string>
 
     <!-- ShortcutHelper Toast Messages -->
     <string name="export_launcher_computer_details_incomplete">无法导出：电脑详情不完整。</string>

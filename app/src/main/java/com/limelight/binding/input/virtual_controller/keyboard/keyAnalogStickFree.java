@@ -233,11 +233,7 @@ public class keyAnalogStickFree extends keyBoardVirtualControllerElement {
 
     @Override
     protected void onElementDraw(Canvas canvas) {
-        boolean bIsMoving = virtualController.getControllerMode() == KeyBoardController.ControllerMode.MoveButtons;
-        boolean bIsResizing = virtualController.getControllerMode() == KeyBoardController.ControllerMode.ResizeButtons;
-        boolean bIsEnable = virtualController.getControllerMode() == KeyBoardController.ControllerMode.DisableEnableButtons;
-
-        if (bIsMoving || bIsResizing || bIsEnable) {
+        if (virtualController.isEditing()) {
             canvas.drawColor(getDefaultColor());
             paint.setColor(Color.WHITE);
             int nWidth = getWidth();
