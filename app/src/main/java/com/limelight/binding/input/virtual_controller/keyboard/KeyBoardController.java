@@ -482,6 +482,7 @@ public class KeyBoardController {
                             customKey.put("name", name);
                             customKey.put("elementId", "custom_" + id);
                             customKey.put("sticky", sc.sticky);
+                            customKey.put("action", sc.action);
 
                             JSONArray keyCodesJson = new JSONArray();
                             for (String code : sc.keys) {
@@ -607,9 +608,15 @@ public class KeyBoardController {
                                     vkKeyCodes[j] = (short) keycode;
                                 }
 
-                                newElement = KeyBoardControllerConfigurationLoader.createCustomButton(
-                                        elementId, vkKeyCodes, 1, name, -1, sticky, this, conn, context
-                                );
+                                if (KeyConfigHelper.ACTION_TOGGLE_ZOOM.equals(obj.optString("action"))) {
+                                    newElement = KeyBoardControllerConfigurationLoader.createZoomButton(
+                                            elementId, 1, name, this, context
+                                    );
+                                } else {
+                                    newElement = KeyBoardControllerConfigurationLoader.createCustomButton(
+                                            elementId, vkKeyCodes, 1, name, -1, sticky, this, conn, context
+                                    );
+                                }
                                 addElement(newElement, position.x, position.y, w, w);
 
                             } else if (type == 2) { // Rocker (joystick)

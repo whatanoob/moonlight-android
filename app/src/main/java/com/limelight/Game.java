@@ -606,11 +606,20 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // Restore previous zoom & pan if enabled and saved
         if (prefConfig.rememberZoomPan) {
-            streamContainer.post(() -> panZoomHandler.setInitialZoomAndPan(
-                    prefConfig.zoomScale,
-                    prefConfig.panOffsetX,
-                    prefConfig.panOffsetY
-            ));
+            streamContainer.post(() -> {
+                panZoomHandler.setInitialZoomAndPan(
+                        prefConfig.zoomScale,
+                        prefConfig.panOffsetX,
+                        prefConfig.panOffsetY
+                );
+                if (prefConfig.zoomedViewScale > 0) {
+                    panZoomHandler.restoreZoomedView(
+                            prefConfig.zoomedViewScale,
+                            prefConfig.zoomedViewX,
+                            prefConfig.zoomedViewY
+                    );
+                }
+            });
         }
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -1902,11 +1911,17 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Save zoom/pan before other cleanup
         if (prefConfig != null && prefConfig.rememberZoomPan && panZoomHandler != null) {
             SharedPreferences basePrefs = PreferenceManager.getDefaultSharedPreferences(this);
-            basePrefs.edit()
+            SharedPreferences.Editor zoomEditor = basePrefs.edit()
                     .putFloat("number_zoom_scale", panZoomHandler.getScaleFactor())
                     .putFloat("number_pan_offset_x", panZoomHandler.getChildX())
-                    .putFloat("number_pan_offset_y", panZoomHandler.getChildY())
-                    .apply();
+                    .putFloat("number_pan_offset_y", panZoomHandler.getChildY());
+            float[] zoomedView = panZoomHandler.getZoomedView();
+            if (zoomedView != null) {
+                zoomEditor.putFloat("number_zoomed_view_scale", zoomedView[0])
+                        .putFloat("number_zoomed_view_x", zoomedView[1])
+                        .putFloat("number_zoomed_view_y", zoomedView[2]);
+            }
+            zoomEditor.apply();
         }
 
         if (connectedToUsbDriverService) {
@@ -4201,6 +4216,38 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     public boolean isZoomModeEnabled() {
         return isPanZoomMode;
     }
+
+    // Zoom key held: use pan/zoom mode to choose a new zoomed view
+    public void onZoomKeyHeld() {
+        if (isPanZoomMode) {
+            return;
+        }
+
+        // Pan/zoom mode takes over all touches, so release anything that is still held on the host
+        for (TouchContext touchContext : touchContextMap) {
+            if (touchContext != null) {
+                touchContext.cancelTouch();
+            }
+        }
+        if (prefConfig.enableMultiTouchScreen) {
+            conn.sendTouchEvent(MoonBridge.LI_TOUCH_EVENT_CANCEL_ALL, 0,
+                    0, 0, 0, 0, 0,
+                    MoonBridge.LI_ROT_UNKNOWN);
+        }
+
+        panZoomHandler.beginZoomedView();
+        toggleZoomMode();
+    }
+
+    // Zoom key tapped: finish choosing the zoomed view, or switch between it and the normal view
+    public void onZoomKeyTapped() {
+        if (isPanZoomMode) {
+            toggleZoomMode();
+        } else if (!panZoomHandler.toggleView()) {
+            Toast.makeText(this, getString(R.string.zoom_key_hint), Toast.LENGTH_SHORT).show();
+        }
+    }
+
     public void toggleZoomMode() {
         this.isPanZoomMode = !this.isPanZoomMode;
         if (this.isPanZoomMode) {

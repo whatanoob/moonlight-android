@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class KeyConfigHelper {
+    // Hold to choose a zoomed view, tap to switch between it and the normal view
+    public static final String ACTION_TOGGLE_ZOOM = "toggle_zoom";
+
     public static class ShortcutFile {
         public List<Shortcut> data;
         
@@ -23,6 +26,7 @@ public class KeyConfigHelper {
         public String name;
         public boolean sticky = false;  // Default to false
         public List<String> keys;
+        public String action;  // Optional: does something in the app instead of sending keys
 
         // Default constructor for Gson
         public Shortcut() {

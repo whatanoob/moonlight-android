@@ -16,6 +16,7 @@ import android.widget.Toast;
 
 import androidx.preference.PreferenceManager;
 
+import com.limelight.Game;
 import com.limelight.GameMenu;
 import com.limelight.LimeLog;
 import com.limelight.R;
@@ -305,6 +306,46 @@ public class KeyBoardControllerConfigurationLoader {
     }
 
 
+    public static KeyBoardDigitalButton createZoomButton(
+            final String elementId,
+            final int layer,
+            final String text,
+            final KeyBoardController controller,
+            final Context context
+    ) {
+        final Game game = (Game) context;
+        KeyBoardDigitalButton button = new KeyBoardDigitalButton(controller, elementId, layer, context);
+        button.setText(text);
+        button.setIcon(-1);
+        button.addDigitalButtonListener(new KeyBoardDigitalButton.DigitalButtonListener() {
+            private boolean tapPending;
+
+            @Override
+            public void onClick() {
+                controller.vibrate(KeyEvent.ACTION_DOWN);
+                tapPending = true;
+            }
+
+            @Override
+            public void onLongClick() {
+                controller.vibrate(-1);
+                tapPending = false;
+                game.onZoomKeyHeld();
+            }
+
+            @Override
+            public void onRelease() {
+                controller.vibrate(KeyEvent.ACTION_UP);
+                // Releases can also arrive without a click before them
+                if (tapPending) {
+                    tapPending = false;
+                    game.onZoomKeyTapped();
+                }
+            }
+        });
+        return button;
+    }
+
     public static KeyBoardTouchPadButton createDigitalTouchButton(
             final String elementId,
             final int keyShort,
@@ -529,8 +570,10 @@ public class KeyBoardControllerConfigurationLoader {
                             int y = screenScale(BUTTON_SIZE + lastIndex * BUTTON_SIZE, height);
 
                             controller.addElement(
-                                    createCustomButton("custom_" + id, vkKeyCodes, 1,
-                                            name, -1, sticky, controller, conn, context),
+                                    KeyConfigHelper.ACTION_TOGGLE_ZOOM.equals(sc.action)
+                                            ? createZoomButton("custom_" + id, 1, name, controller, context)
+                                            : createCustomButton("custom_" + id, vkKeyCodes, 1,
+                                                    name, -1, sticky, controller, conn, context),
                                     x, y,
                                     w, w
                             );

@@ -209,6 +209,11 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 if (shortcutFile != null && shortcutFile.data != null && !shortcutFile.data.isEmpty()) {
                     List<KeyConfigHelper.Shortcut> data = shortcutFile.data;
                     for (KeyConfigHelper.Shortcut sc : data) {
+                        if (KeyConfigHelper.ACTION_TOGGLE_ZOOM.equals(sc.action)) {
+                            options.add(new MenuOption(sc.name, true, game::onZoomKeyTapped));
+                            continue;
+                        }
+
                         List<String> keys = sc.keys;
                         short[] keyCodes = new short[keys.size()];
 

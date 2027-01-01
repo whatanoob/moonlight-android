@@ -10,6 +10,8 @@ import com.limelight.Game;
 import com.limelight.LimeLog;
 import com.limelight.preferences.PreferenceConfiguration;
 
+import java.util.Arrays;
+
 public class PanZoomHandler {
     static private final float MAX_SCALE = 10.0f;
 
@@ -24,6 +26,11 @@ public class PanZoomHandler {
     private float childX, childY = 0;
     private float parentWidth, parentHeight = 0;
     private float childWidth, childHeight = 0;
+
+    // The two views toggleView() switches between, each as { scale, x, y }
+    private float[] normalView = { 1, 0, 0 };
+    private float[] zoomedView; // null until one has been chosen
+    private boolean zoomedIn;
 
     public PanZoomHandler(Context context, Game game, View streamView, View parent, PreferenceConfiguration prefConfig) {
         this.game = game;
@@ -165,6 +172,56 @@ public class PanZoomHandler {
         this.childY = offsetY;
         streamView.setX(childX);
         streamView.setY(childY);
+    }
+
+    /**
+     * Starts choosing a new zoomed view, remembering the current view as the one to go back to.
+     */
+    public void beginZoomedView() {
+        if (!zoomedIn) {
+            normalView = getCurrentView();
+            zoomedIn = true;
+        }
+    }
+
+    /**
+     * Switches between the normal and the zoomed view.
+     * @return false if there is no zoomed view to switch to yet
+     */
+    public boolean toggleView() {
+        // Also allow zooming back out if the zoom was applied without beginZoomedView()
+        if (zoomedIn || (zoomedView == null && scaleFactor > 1)) {
+            zoomedView = getCurrentView();
+            applyView(normalView);
+            zoomedIn = false;
+            return true;
+        }
+        if (zoomedView == null) {
+            return false;
+        }
+        normalView = getCurrentView();
+        applyView(zoomedView);
+        zoomedIn = true;
+        return true;
+    }
+
+    public void restoreZoomedView(float scale, float offsetX, float offsetY) {
+        zoomedView = new float[] { scale, offsetX, offsetY };
+        zoomedIn = Arrays.equals(zoomedView, getCurrentView());
+    }
+
+    /** @return the zoomed view as { scale, x, y }, or null if none has been chosen */
+    public float[] getZoomedView() {
+        return zoomedIn ? getCurrentView() : zoomedView;
+    }
+
+    private float[] getCurrentView() {
+        return new float[] { scaleFactor, childX, childY };
+    }
+
+    private void applyView(float[] view) {
+        setInitialZoomAndPan(view[0], view[1], view[2]);
+        constrainToBounds();
     }
 
     /**
