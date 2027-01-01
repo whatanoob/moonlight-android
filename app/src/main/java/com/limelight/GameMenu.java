@@ -208,9 +208,12 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 KeyConfigHelper.ShortcutFile shortcutFile = KeyConfigHelper.parseShortcutFile(value);
                 if (shortcutFile != null && shortcutFile.data != null && !shortcutFile.data.isEmpty()) {
                     List<KeyConfigHelper.Shortcut> data = shortcutFile.data;
-                    for (KeyConfigHelper.Shortcut sc : data) {
+                    for (int idx = 0; idx < data.size(); idx++) {
+                        KeyConfigHelper.Shortcut sc = data.get(idx);
                         if (KeyConfigHelper.ACTION_TOGGLE_ZOOM.equals(sc.action)) {
-                            options.add(new MenuOption(sc.name, true, game::onZoomKeyTapped));
+                            // Same ID as the on-screen key, so that both use the same view
+                            String id = (sc.id == null || sc.id.isEmpty()) ? Integer.toString(idx) : sc.id;
+                            options.add(new MenuOption(sc.name, true, () -> game.onZoomKeyTapped("custom_" + id)));
                             continue;
                         }
 

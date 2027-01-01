@@ -6,7 +6,8 @@ import java.util.List;
 import java.util.ArrayList;
 
 public class KeyConfigHelper {
-    // Hold to choose a zoomed view, tap to switch between it and the normal view
+    // Hold to choose a zoomed view, tap to switch between it and the normal view.
+    // Every key with this action has its own zoomed view.
     public static final String ACTION_TOGGLE_ZOOM = "toggle_zoom";
 
     public static class ShortcutFile {

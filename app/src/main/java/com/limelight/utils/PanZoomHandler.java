@@ -10,7 +10,14 @@ import com.limelight.Game;
 import com.limelight.LimeLog;
 import com.limelight.preferences.PreferenceConfiguration;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.Map;
 
 public class PanZoomHandler {
     static private final float MAX_SCALE = 10.0f;
@@ -27,10 +34,10 @@ public class PanZoomHandler {
     private float parentWidth, parentHeight = 0;
     private float childWidth, childHeight = 0;
 
-    // The two views toggleView() switches between, each as { scale, x, y }
+    // Views are { scale, x, y }. Each zoom key has its own zoomed view once one has been chosen.
+    private final Map<String, float[]> zoomedViews = new HashMap<>();
+    private String activeZoomKey; // The key whose view is shown, or null for the normal view
     private float[] normalView = { 1, 0, 0 };
-    private float[] zoomedView; // null until one has been chosen
-    private boolean zoomedIn;
 
     public PanZoomHandler(Context context, Game game, View streamView, View parent, PreferenceConfiguration prefConfig) {
         this.game = game;
@@ -175,44 +182,83 @@ public class PanZoomHandler {
     }
 
     /**
-     * Starts choosing a new zoomed view, remembering the current view as the one to go back to.
+     * Starts choosing a new zoomed view for a zoom key, remembering the normal view to go back to.
      */
-    public void beginZoomedView() {
-        if (!zoomedIn) {
+    public void beginZoomedView(String key) {
+        if (activeZoomKey == null) {
             normalView = getCurrentView();
-            zoomedIn = true;
+        } else {
+            zoomedViews.put(activeZoomKey, getCurrentView());
         }
+        activeZoomKey = key;
     }
 
     /**
-     * Switches between the normal and the zoomed view.
-     * @return false if there is no zoomed view to switch to yet
+     * Switches to the zoomed view of a zoom key, or back to the normal view if it is already shown.
+     * @return false if no zoomed view has been chosen for this key yet
      */
-    public boolean toggleView() {
-        // Also allow zooming back out if the zoom was applied without beginZoomedView()
-        if (zoomedIn || (zoomedView == null && scaleFactor > 1)) {
-            zoomedView = getCurrentView();
+    public boolean toggleView(String key) {
+        if (activeZoomKey == null && zoomedViews.get(key) == null && scaleFactor > 1) {
+            // Zoomed in without a zoom key: use that as the key's view, so it can zoom back out
+            activeZoomKey = key;
+        }
+
+        if (key.equals(activeZoomKey)) {
+            zoomedViews.put(key, getCurrentView());
+            activeZoomKey = null;
             applyView(normalView);
-            zoomedIn = false;
             return true;
         }
+
+        float[] zoomedView = zoomedViews.get(key);
         if (zoomedView == null) {
             return false;
         }
-        normalView = getCurrentView();
+        beginZoomedView(key);
         applyView(zoomedView);
-        zoomedIn = true;
         return true;
     }
 
-    public void restoreZoomedView(float scale, float offsetX, float offsetY) {
-        zoomedView = new float[] { scale, offsetX, offsetY };
-        zoomedIn = Arrays.equals(zoomedView, getCurrentView());
+    /** @return the zoomed views of all zoom keys as JSON, for restoreZoomedViews() */
+    public String saveZoomedViews() {
+        if (activeZoomKey != null) {
+            zoomedViews.put(activeZoomKey, getCurrentView());
+        }
+
+        JSONObject json = new JSONObject();
+        try {
+            for (Map.Entry<String, float[]> entry : zoomedViews.entrySet()) {
+                JSONArray view = new JSONArray();
+                for (float value : entry.getValue()) {
+                    view.put((double) value);
+                }
+                json.put(entry.getKey(), view);
+            }
+        } catch (JSONException e) {
+            LimeLog.warning("Unable to save zoomed views: " + e);
+        }
+        return json.toString();
     }
 
-    /** @return the zoomed view as { scale, x, y }, or null if none has been chosen */
-    public float[] getZoomedView() {
-        return zoomedIn ? getCurrentView() : zoomedView;
+    public void restoreZoomedViews(String savedViews) {
+        try {
+            JSONObject json = new JSONObject(savedViews);
+            for (Iterator<String> keys = json.keys(); keys.hasNext(); ) {
+                String key = keys.next();
+                JSONArray values = json.getJSONArray(key);
+                float[] view = {
+                        (float) values.getDouble(0),
+                        (float) values.getDouble(1),
+                        (float) values.getDouble(2)
+                };
+                zoomedViews.put(key, view);
+                if (view[0] > 1 && Arrays.equals(view, getCurrentView())) {
+                    activeZoomKey = key;
+                }
+            }
+        } catch (JSONException e) {
+            LimeLog.warning("Unable to restore zoomed views: " + e);
+        }
     }
 
     private float[] getCurrentView() {

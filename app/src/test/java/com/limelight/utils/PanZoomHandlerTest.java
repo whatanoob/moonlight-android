@@ -50,43 +50,73 @@ public class PanZoomHandlerTest {
 
     @Test
     public void toggleDoesNothingUntilAZoomedViewIsChosen() {
-        assertFalse(handler.toggleView());
+        assertFalse(handler.toggleView("a"));
         assertView(1, 0, 0);
     }
 
     @Test
     public void toggleSwitchesBetweenNormalAndZoomedView() {
-        handler.beginZoomedView();
+        handler.beginZoomedView("a");
         handler.setInitialZoomAndPan(2.0f, -500, -200);
 
-        assertTrue(handler.toggleView());
+        assertTrue(handler.toggleView("a"));
         assertView(1, 0, 0);
-        assertTrue(handler.toggleView());
+        assertTrue(handler.toggleView("a"));
         assertView(2, -500, -200);
     }
 
     @Test
     public void changingTheZoomedViewKeepsTheNormalView() {
-        handler.beginZoomedView();
+        handler.beginZoomedView("a");
         handler.setInitialZoomAndPan(2.0f, -500, -200);
-        handler.beginZoomedView();
+        handler.beginZoomedView("a");
         handler.setInitialZoomAndPan(3.0f, -1000, -700);
 
-        handler.toggleView();
+        handler.toggleView("a");
         assertView(1, 0, 0);
-        handler.toggleView();
+        handler.toggleView("a");
         assertView(3, -1000, -700);
     }
 
     @Test
-    public void restoredZoomedViewCanBeLeftAndReentered() {
+    public void eachKeyHasItsOwnZoomedView() {
+        handler.beginZoomedView("a");
         handler.setInitialZoomAndPan(2.0f, -500, -200);
-        handler.restoreZoomedView(2.0f, -500, -200);
+        handler.beginZoomedView("b");
+        handler.setInitialZoomAndPan(3.0f, -1000, -700);
 
-        handler.toggleView();
-        assertView(1, 0, 0);
-        handler.toggleView();
+        handler.toggleView("a");
         assertView(2, -500, -200);
+        handler.toggleView("b");
+        assertView(3, -1000, -700);
+        handler.toggleView("b");
+        assertView(1, 0, 0);
+    }
+
+    @Test
+    public void unsetKeyDoesNotTakeOverAnotherKeysView() {
+        handler.beginZoomedView("a");
+        handler.setInitialZoomAndPan(2.0f, -500, -200);
+
+        assertFalse(handler.toggleView("b"));
+        assertView(2, -500, -200);
+    }
+
+    @Test
+    public void savedZoomedViewsCanBeRestored() {
+        handler.beginZoomedView("a");
+        handler.setInitialZoomAndPan(2.0f, -500.3f, -200.7f);
+        String saved = handler.saveZoomedViews();
+
+        // Next session, starting in the same view
+        setUp();
+        handler.setInitialZoomAndPan(2.0f, -500.3f, -200.7f);
+        handler.restoreZoomedViews(saved);
+
+        handler.toggleView("a");
+        assertView(1, 0, 0);
+        handler.toggleView("a");
+        assertView(2, -500.3f, -200.7f);
     }
 
     private void assertView(float scale, float x, float y) {

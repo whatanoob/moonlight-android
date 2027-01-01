@@ -487,9 +487,7 @@ public class PreferenceConfiguration {
     public float zoomScale;
     public float panOffsetX;
     public float panOffsetY;
-    public float zoomedViewScale; // 0 if no zoomed view was saved
-    public float zoomedViewX;
-    public float zoomedViewY;
+    public String zoomedViews;
 
     private static final String CHECKBOX_REMEMBER_ZOOM_PAN = "checkbox_remember_zoom_pan";
     private static final String NUMBER_ZOOM_SCALE = "number_zoom_scale";
@@ -500,9 +498,7 @@ public class PreferenceConfiguration {
     private static final String BALANCE_SHIFT = "balance_shift";
     private static final String NUMBER_PAN_OFFSET_X = "number_pan_offset_x";
     private static final String NUMBER_PAN_OFFSET_Y = "number_pan_offset_y";
-    private static final String NUMBER_ZOOMED_VIEW_SCALE = "number_zoomed_view_scale";
-    private static final String NUMBER_ZOOMED_VIEW_X = "number_zoomed_view_x";
-    private static final String NUMBER_ZOOMED_VIEW_Y = "number_zoomed_view_y";
+    private static final String ZOOMED_VIEWS = "zoomed_views";
 
     private static final String PREF_VSYNC = "checkbox_Vsync";
     private static final String PREF_FASTVSYNC = "checkbox_fastVsync";
@@ -1203,9 +1199,7 @@ public class PreferenceConfiguration {
         config.zoomScale = prefs.getFloat(NUMBER_ZOOM_SCALE, DEFAULT_ZOOM_SCALE);
         config.panOffsetX = prefs.getFloat(NUMBER_PAN_OFFSET_X, DEFAULT_PAN_OFFSET);
         config.panOffsetY = prefs.getFloat(NUMBER_PAN_OFFSET_Y, DEFAULT_PAN_OFFSET);
-        config.zoomedViewScale = prefs.getFloat(NUMBER_ZOOMED_VIEW_SCALE, 0);
-        config.zoomedViewX = prefs.getFloat(NUMBER_ZOOMED_VIEW_X, DEFAULT_PAN_OFFSET);
-        config.zoomedViewY = prefs.getFloat(NUMBER_ZOOMED_VIEW_Y, DEFAULT_PAN_OFFSET);
+        config.zoomedViews = prefs.getString(ZOOMED_VIEWS, "{}");
 
         config.parallax_depth = prefs.getInt(PARALLAX_DEPTH, 50) / 100f;
         config.convergence_ratio = prefs.getInt(CONVERGENCE_RATIO, 50) / 100f;
