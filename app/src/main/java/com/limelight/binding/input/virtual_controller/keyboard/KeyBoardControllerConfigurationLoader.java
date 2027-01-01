@@ -330,7 +330,7 @@ public class KeyBoardControllerConfigurationLoader {
             public void onLongClick() {
                 controller.vibrate(-1);
                 tapPending = false;
-                game.onZoomKeyHeld();
+                game.onZoomKeyHeld(elementId);
             }
 
             @Override
@@ -339,7 +339,7 @@ public class KeyBoardControllerConfigurationLoader {
                 // Releases can also arrive without a click before them
                 if (tapPending) {
                     tapPending = false;
-                    game.onZoomKeyTapped();
+                    game.onZoomKeyTapped(elementId);
                 }
             }
         });
