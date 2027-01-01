@@ -167,6 +167,17 @@ public class PanZoomHandler {
         streamView.setY(childY);
     }
 
+    /**
+     * Maps a position inside the stream container to the matching position on the unzoomed stream,
+     * by undoing the pan and zoom applied to the stream view (which pivots around 0,0).
+     */
+    public float[] toStreamCoordinates(float x, float y) {
+        return new float[] {
+                (x - streamView.getX()) / streamView.getScaleX(),
+                (y - streamView.getY()) / streamView.getScaleY()
+        };
+    }
+
     public float getScaleFactor() { return scaleFactor; }
     public float getChildX() { return childX; }
     public float getChildY() { return childY; }

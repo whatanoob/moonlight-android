@@ -2714,6 +2714,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             float[] normalized = getNormalizedCoordinates(streamContainer, normalizedX, normalizedY);
             normalizedX = normalized[0];
             normalizedY = normalized[1];
+        } else {
+            float[] normalized = panZoomHandler.toStreamCoordinates(normalizedX, normalizedY);
+            normalizedX = normalized[0];
+            normalizedY = normalized[1];
         }
 
         normalizedX = Math.max(normalizedX, 0.0f);
@@ -2735,7 +2739,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         float normalizedX = (rawX - streamView.getX()) / scaleX;
         float normalizedY = (rawY - streamView.getY()) / scaleY;
 
-        return new float[] { normalizedX, normalizedY };
+        // Pan/zoom is applied to the surface inside the StreamContainer, not to the
+        // container itself, so it has to be undone separately.
+        return panZoomHandler.toStreamCoordinates(normalizedX, normalizedY);
     }
 
     private static float normalizeValueInRange(float value, InputDevice.MotionRange range) {
@@ -3590,6 +3596,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     break;
             }
         }
+
+        // Undo pan/zoom. This comes after the deadzone checks above because those compare
+        // against positions that were recorded without it.
+        float[] streamCoords = panZoomHandler.toStreamCoordinates(eventX, eventY);
+        eventX = streamCoords[0];
+        eventY = streamCoords[1];
 
         // We may get values slightly outside our view region on ACTION_HOVER_ENTER and ACTION_HOVER_EXIT.
         // Normalize these to the view size. We can't just drop them because we won't always get an event
