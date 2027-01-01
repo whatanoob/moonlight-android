@@ -47,6 +47,18 @@
         <item name="colorAccent">@android:color/white</item>
         <item name="colorControlActivated">@android:color/white</item>
         <item name="colorButtonNormal">@android:color/white</item>
+        <item name="android:alertDialogTheme">@style/StreamDialogTheme</item>
+    </style>
+
+    <!-- Dialogs on top of the stream, which look like its menu -->
+    <style name="StreamDialogTheme" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/overlay_dialog_background</item>
+        <item name="colorPrimary">@color/overlay_accent</item>
+        <item name="colorSecondary">@color/overlay_accent</item>
+        <item name="colorAccent">@color/overlay_accent</item>
+        <item name="android:colorAccent">@color/overlay_accent</item>
+        <item name="colorControlActivated">@color/overlay_accent</item>
+        <item name="android:colorControlActivated">@color/overlay_accent</item>
     </style>
 
     <style name="SettingsTheme" parent="Theme.AppCompat.NoActionBar">
@@ -61,6 +73,48 @@
         <item name="android:navigationBarColor">@android:color/black</item>
         <item name="android:colorBackground">@android:color/black</item>
         <item name="android:windowBackground">@android:color/black</item>
+    </style>
+
+    <style name="SideMenuTheme" parent="Theme.MaterialComponents.NoActionBar">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <!-- The menu has its own animation -->
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:colorControlHighlight">#33FFFFFF</item>
+    </style>
+
+    <style name="SideMenuText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingBottom">8dp</item>
+        <item name="android:textColor">#94969C</item>
+        <item name="android:textSize">13sp</item>
+    </style>
+
+    <style name="SideMenuText.Title">
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:paddingTop">14dp</item>
+        <item name="android:textColor">#FAFAFA</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+
+    <!-- Key that can be sent to the PC -->
+    <style name="SideMenuText.Button">
+        <item name="android:background">@drawable/side_menu_chip</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">44dp</item>
+        <item name="android:minWidth">56dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingTop">0dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:paddingBottom">0dp</item>
+        <item name="android:textColor">#FAFAFA</item>
+        <item name="android:textSize">14sp</item>
     </style>
 
     <!-- Icon in the toolbar of the layout editor -->

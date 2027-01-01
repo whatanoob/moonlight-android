@@ -1,5 +1,5 @@
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:color="#4DFAFAFA" android:state_enabled="false" />
-    <item android:color="@color/layout_editor_accent" android:state_activated="true" />
+    <item android:color="@color/overlay_accent" android:state_activated="true" />
     <item android:color="#FAFAFA" />
 </selector>

@@ -8,7 +8,6 @@
 	<string name="scut_invalid_app_id">提供的應用程式無效</string>
 
 	<string name="menu_button">選單</string>
-	<string name="quick_menu_title">快速選單</string>
 	<string name="configuration_mode_move_buttons">移動按鈕模式</string>
 	<string name="configuration_mode_resize_buttons">調整按鈕大小模式</string>
 	<string name="configuration_mode_disable_enable_buttons">啟用/停用按鈕模式</string>
@@ -368,25 +367,16 @@
 
 	<!-- In Game menu -->
 	<string name="game_menu_toggle_keyboard">顯示軟體鍵盤</string>
-	<string name="game_menu_toggle_hud">切換即時效能資訊</string>
-	<string name="game_menu_toggle_floating_button">切換浮動按鈕</string>
-	<string name="game_menu_select_mouse_mode">選擇滑鼠模式</string>
 	<string name="game_menu_select_steam_mode">選擇串流模式</string>
 	<string name="game_menu_enable_zoom_mode">啟用平移/縮放</string>
 	<string name="game_menu_disable_zoom_mode">停用平移/縮放</string>
 	<string name="game_menu_rotate_screen">旋轉螢幕</string>
-	<string name="game_menu_toggle_keyboard_model">切換特殊按鍵</string>
-	<string name="game_menu_toggle_virtual_model">切換虛擬手把</string>
-	<string name="game_menu_toggle_virtual_keyboard_model">切換螢幕完整鍵盤</string>
-	<string name="game_menu_switch_touch_sensitivity_model">切換觸控靈敏度</string>
 
 
 	<string name="game_menu_toggle_mouse_on">啟用手把滑鼠控制</string>
 	<string name="game_menu_toggle_mouse_off">停用手把滑鼠控制</string>
 	<string name="game_menu_disconnect">中斷連線</string>
-	<string name="game_menu_cancel">取消</string>
 	<string name="game_menu_task_manager">開啟工作管理員</string>
-	<string name="game_menu_send_keys">傳送特殊按鍵</string>
 	<string name="game_menu_send_keys_esc">ESC</string>
 	<string name="game_menu_send_keys_f11">F11</string>
 	<string name="game_menu_send_keys_alt_f4">Alt + F4</string>
@@ -634,7 +624,6 @@
 	<string name="keyboard_layout_set_4">設定檔 4</string>
 	<string name="keyboard_layout_set_5">設定檔 5</string>
 
-	<string name="toggle_local_mouse_cursor">切換本機滑鼠游標（需實體滑鼠）</string>
 
 	<string name="debug_info_android_version">Android 版本：</string>
 	<string name="debug_info_api_version">API 版本：</string>
@@ -674,14 +663,12 @@
 	<string name="pref_error_occurred">發生錯誤： </string>
 	<string name="pref_save_keyboard_profile">儲存 OSK 設定檔</string>
 
-	<string name="game_menu_advanced">進階選單</string>
 	<string name="game_dialog_title_quit_confirm">確定要離開？</string>
 	<string name="game_dialog_message_quit_confirm">請確認沒有未儲存的進度。離開工作階段將終止您目前執行的應用程式。</string>
 	<string name="game_menu_quit_session">結束工作階段</string>
 	<string name="game_menu_server_cmd">伺服器指令</string>
 	<string name="game_menu_fetch_clipboard">取得剪貼簿</string>
 	<string name="game_menu_upload_clipboard">上傳剪貼簿</string>
-	<string name="game_dialog_title_server_cmd_empty">無伺服器指令</string>
 	<string name="game_dialog_message_server_cmd_empty">請確認您使用的是 Apollo 作為伺服器軟體，且已授予此客戶端「伺服器指令」權限。</string>
 
 	<string name="vdisplay_not_ready">伺服器上的虛擬顯示器驅動尚未就緒。請確認已安裝並啟用 SudoVDA 驅動程式。</string>

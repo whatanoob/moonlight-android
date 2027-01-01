@@ -341,23 +341,15 @@
 
     <!-- In Game menu -->
     <string name="game_menu_toggle_keyboard">Hiển thị bàn phím mềm</string>
-    <string name="game_menu_toggle_hud">Hiển thị lớp phủ hiệu suất</string>
-    <string name="game_menu_select_mouse_mode">Chọn chế độ chuột</string>
     <string name="game_menu_enable_zoom_mode">Bật Pan/Zoom</string>
     <string name="game_menu_disable_zoom_mode">Tắt Pan/Zoom</string>
     <string name="game_menu_rotate_screen">Xoay màn hình</string>
-    <string name="game_menu_toggle_keyboard_model">Hiển thị phím đặc biệt</string>s
-    <string name="game_menu_toggle_virtual_model">Hiển thị gamepad</string>
-    <string name="game_menu_toggle_virtual_keyboard_model">Hiển thị bàn phím đầy đủ</string>
-    <string name="game_menu_switch_touch_sensitivity_model">Thay đổi độ nhạy cảm ứng</string>
 
 
     <string name="game_menu_toggle_mouse_on">Bật mô phỏng chuột bằng bộ điều khiển</string>
     <string name="game_menu_toggle_mouse_off">Tắt mô phỏng chuột bằng bộ điều khiển</string>
     <string name="game_menu_disconnect">Ngắt kết nối</string>
-    <string name="game_menu_cancel">Hủy</string>
     <string name="game_menu_task_manager">Mở Trình quản lý tác vụ</string>
-    <string name="game_menu_send_keys">Gửi phím đặc biệt</string>
     <string name="game_menu_send_keys_esc">ESC</string>
     <string name="game_menu_send_keys_f11">F11</string>
     <string name="game_menu_send_keys_alt_f4">Alt + F4</string>
@@ -527,7 +519,6 @@
     <string name="perf_overlay_lite_bandwidth">Băng thông</string>
     <string name="perf_overlay_lite_network_decoding_delay">Độ trễ mạng/Giải mã</string>
     <string name="perf_overlay_lite_packet_loss">Tỷ lệ mất gói</string>
-    <string name="quick_menu_title">Menu nhanh</string>
     <string name="wrong_import_format">Định dạng nhập sai, vui lòng kiểm tra lại!</string>
     <string name="title_checkbox_gamepad_enable_battery_report">Bật báo cáo pin tay cầm</string>
     <string name="summary_checkbox_gamepad_enable_battery_report">Báo cáo trạng thái pin tay cầm nếu có thể.\nTắt tùy chọn này nếu bạn gặp hiện tượng giật lag với màn hình cảm ứng/touchpad/bút cảm ứng/chuột.</string>
@@ -552,7 +543,6 @@
     <string name="keyboard_layout_set_3">Cấu hình 3</string>
     <string name="keyboard_layout_set_4">Cấu hình 4</string>
     <string name="keyboard_layout_set_5">Cấu hình 5</string>
-    <string name="toggle_local_mouse_cursor">Bật/tắt con trỏ chuột trên thiết bị (cần chuột thật)</string>
     <string name="debug_info_android_version">Phiên bản Android:</string>
     <string name="debug_info_api_version">Phiên bản API:</string>
     <string name="debug_info_kernel_version">Phiên bản Kernel:</string>
@@ -589,7 +579,6 @@
     <string name="pref_import_success">Nhập thành công!</string>
     <string name="pref_error_occurred">Đã xảy ra lỗi: </string>
     <string name="pref_save_keyboard_profile">Lưu cấu hình bàn phím</string>
-    <string name="game_menu_advanced">Tùy chọn nâng cao</string>
     <string name="game_dialog_title_quit_confirm">Bạn có chắc muốn thoát không?</string>
     <string name="game_dialog_message_quit_confirm">Hãy chắc rằng bạn đã lưu tiến trình. Thoát khỏi phiên sẽ đóng ứng dụng đang chạy.</string>
 
@@ -598,7 +587,6 @@
     <string name="game_menu_fetch_clipboard">Lấy nội dung clipboard</string>
     <string name="game_menu_upload_clipboard">Gửi nội dung clipboard</string>
 
-    <string name="game_dialog_title_server_cmd_empty">Không có lệnh máy chủ</string>
     <string name="game_dialog_message_server_cmd_empty">Hãy đảm bảo bạn đang dùng phần mềm máy chủ Apollo và ứng dụng này đã được cấp quyền "Lệnh máy chủ".</string>
 
     <string name="vdisplay_not_ready">Driver hiển thị ảo trên máy chủ chưa sẵn sàng. Hãy kiểm tra xem bạn đã cài và bật driver SudoVDA chưa.</string>
