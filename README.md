@@ -26,7 +26,7 @@ Tap a feature to see what it does. The screenshots are from an emulator, so they
 
 Artemide has separate special keys and an on-screen gamepad. Here they are the same thing, a lot like in [GameNative](https://github.com/utkarshdalal/GameNative): a layout is made of **buttons, sticks, D-pads and touchpads**, and each of them can do anything.
 
-![The settings of a button, next to the button itself](docs/screenshots/control-action.jpg)
+![Keys, mouse buttons and gamepad buttons with different colors and shapes](docs/screenshots/controls.jpg)
 
 - **Keyboard, Mouse, Gamepad and Extra** are the sections to choose an action from. Extra has things like the menu, the keyboards, the clipboard and zoom keys.
 - **Several at once:** a button can press a combination like Ctrl + Shift + Esc.
@@ -34,6 +34,8 @@ Artemide has separate special keys and an on-screen gamepad. Here they are the s
 - **Sticks and D-pads** can be WASD, the arrow keys, a stick of the gamepad or the mouse. Every direction can also be changed by itself.
 - **Touchpads** move the mouse or the right stick.
 - **Look:** label or icon, shape, colors, fill, outline and opacity. One tap gives all controls the same look.
+
+![What a button does, next to the button itself](docs/screenshots/control-action.jpg)
 
 ![Choosing the colors of a button](docs/screenshots/control-look.jpg)
 

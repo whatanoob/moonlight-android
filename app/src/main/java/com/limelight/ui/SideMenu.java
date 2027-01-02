@@ -271,15 +271,32 @@ public class SideMenu extends Dialog {
 
         /** Builds the page again, because it has other entries now. */
         public void refresh() {
-            int focused = view.indexOfChild(view.getFocusedChild());
-            if (focused >= 0) {
-                // Otherwise, the focus can move to another tab and show its page
-                tab.requestFocus();
+            View focusedRow = view.getFocusedChild();
+            if (focusedRow == null) {
+                fill();
+                return;
             }
+            int index = view.indexOfChild(focusedRow);
+            CharSequence name = getName(focusedRow);
+            // Otherwise, the focus can move to another tab and show its page
+            tab.requestFocus();
             fill();
-            if (focused >= 0 && view.getChildCount() > 0) {
-                view.getChildAt(Math.min(focused, view.getChildCount() - 1)).requestFocus();
+            for (int i = 0; name != null && i < view.getChildCount(); i++) {
+                if (name.equals(getName(view.getChildAt(i))) && view.getChildAt(i).requestFocus()) {
+                    return;
+                }
             }
+            // It is gone, so continue close to where it was
+            for (int i = Math.min(index, view.getChildCount() - 1); i >= 0; i--) {
+                if (view.getChildAt(i).requestFocus()) {
+                    return;
+                }
+            }
+        }
+
+        private CharSequence getName(View row) {
+            TextView name = row.findViewById(R.id.sideMenuRowName);
+            return name == null ? null : name.getText().toString();
         }
 
         /** Shows the current state of everything on the page. */
