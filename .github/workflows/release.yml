@@ -1,0 +1,63 @@
+# Builds Artevibe, signs it with the permanent key and publishes it as a GitHub release.
+# Start it by hand from the Actions tab. The version comes from versionName in app/build.gradle,
+# and the notes from docs/releases/<version>.md.
+#
+# It needs two repository secrets: ARTEVIBE_KEYSTORE_BASE64 and ARTEVIBE_KEYSTORE_PASSWORD.
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Check the version, the notes and the signing key
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KEYSTORE: ${{ secrets.ARTEVIBE_KEYSTORE_BASE64 }}
+          PASSWORD: ${{ secrets.ARTEVIBE_KEYSTORE_PASSWORD }}
+        run: |
+          version=$(sed -n 's/^ *versionName "\(.*\)"$/\1/p' app/build.gradle)
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          [ -s "docs/releases/$version.md" ] || { echo "::error::docs/releases/$version.md is missing"; exit 1; }
+          if gh release view "v$version" > /dev/null 2>&1; then echo "::error::v$version is already released"; exit 1; fi
+          [ -n "$KEYSTORE" ] && [ -n "$PASSWORD" ] || { echo "::error::The signing secrets are missing"; exit 1; }
+          printf '%s' "$KEYSTORE" | base64 -di > "$RUNNER_TEMP/artevibe.p12"
+          keytool -list -keystore "$RUNNER_TEMP/artevibe.p12" -storepass:env PASSWORD -alias artevibe
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install NDK and platform
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;27.0.12077973" "platforms;android-36"
+      - name: Build
+        env:
+          ARTEVIBE_KEYSTORE: ${{ runner.temp }}/artevibe.p12
+          ARTEVIBE_KEYSTORE_PASSWORD: ${{ secrets.ARTEVIBE_KEYSTORE_PASSWORD }}
+        run: ./gradlew --no-daemon assembleNonRoot_gamePerf
+      - name: Check the APK
+        run: |
+          apk=$(ls app/build/outputs/apk/nonRoot_game/perf/Artevibe-$VERSION-arm64-v8a.apk)
+          echo "APK=$apk" >> "$GITHUB_ENV"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/aapt2" dump badging "$apk" | grep -E "^package|^application-label:"
+          "$tools/apksigner" verify --print-certs "$apk" | tee certs.txt
+          if grep -q "CN=Android Debug" certs.txt; then echo "::error::Signed with a debug key"; exit 1; fi
+      - name: Delete the signing key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/artevibe.p12"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "v$VERSION" "$APK" --target "$GITHUB_SHA" --title "Artevibe $VERSION" --notes-file "docs/releases/$VERSION.md"
