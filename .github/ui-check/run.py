@@ -166,19 +166,19 @@ def changing_what_a_button_does():
     tap_on('When pressed', wait=1.2); shot('e2_keyboard'); tap_on('Mouse'); shot('e3_mouse'); tap_on('Gamepad'); shot('e4_gamepad'); tap_on('Extra'); shot('e5_extra')
     tap_on('Gamepad'); tap_on('A', wait=1.2); expect('button is A of the gamepad now', control('key_61')['bindings'], [['PAD_A']]); shot('e6_changed')
     tap_on('Toggle'); expect('toggles', control('key_61').get('mode'), 'TOGGLE')
-    tap_on('When pressed', wait=1.2); tap_on('Keyboard'); tap_on('Press several together'); tap_on('A'); tap_on('Shift'); tap_on('B'); print(texts()[:4]); done()
-    print(control('key_61')['bindings'])
+    tap_on('When pressed', wait=1.2); tap_on('Keyboard'); tap_on('Press several together'); tap_on('A'); tap_on('Shift'); scroll_to('B', x=2400); tap_on('B'); print(texts()[:4]); done()
+    expect('combined', control('key_61')['bindings'], [['PAD_A', 'KEY_SHIFT', 'KEY_B']])
 
 @step
 def changing_how_it_looks():
     tap_on('Look'); shot('f1_look'); print(texts())
     tap_on('Label', wait=1.5); sh('input text Go'); sh('input keyevent 66'); time.sleep(1); expect('label', control('key_61')['label'], 'Go')
-    scroll_to('Square'); tap_on('Square'); expect('shape', control('key_61')['shape'], 'SQUARE'); shot('f2_shape')
-    scroll_to('Color: Yellow'); tap_on('Color: Yellow'); scroll_to('Fill: Blue'); tap_on('Fill: Blue'); shot('f3_colors')
+    scroll_to('Square', 2300); tap_on('Square'); expect('shape', control('key_61')['shape'], 'SQUARE'); shot('f2_shape')
+    scroll_to('Color: Yellow', 2300); tap_on('Color: Yellow'); scroll_to('Fill: Blue', 2300); tap_on('Fill: Blue'); shot('f3_colors')
     c = control('key_61'); expect('colors', (c['color'], c['fillColor']), ('#FACC15', '#60A5FA'))
-    scroll_to('Fill: Custom'); tap_on('Fill: Custom', wait=1.2); shot('f4_custom'); tap_on('OK') or back()
-    scroll_to('Use this look for all'); shot('f5_bottom'); tap_on('Default opacity'); scroll(); shot('f6_opacity')
-    scroll_to('Use this look for all'); tap_on('Use this look for all'); tap(300, 1100, 1.2); shot('f7_all')
+    scroll_to('Fill: Custom', 2300); tap_on('Fill: Custom', wait=1.2); shot('f4_custom'); tap_on('OK') or back()
+    scroll_to('Use this look for all', 2300); shot('f5_bottom'); tap_on('Default opacity'); scroll(2300); shot('f6_opacity')
+    scroll_to('Use this look for all', 2300); tap_on('Use this look for all'); tap(300, 1100, 1.2); shot('f7_all')
     expect('all have the look', {c.get('color') for c in controls()}, {'#FACC15'})
     for _ in range(3): tap_on('Undo')
     shot('f8_undone'); done(); shot('f9_closed')
@@ -186,7 +186,7 @@ def changing_how_it_looks():
 @step
 def adding():
     reset(custom=False); start_stream(); open_editor(); tap_on('Add controls', wait=1.2); shot('g1_add'); print(texts())
-    tap_on('Buttons', wait=1.2); tap_on('Q'); tap_on('E'); tap_on('Mouse'); tap_on('Scroll up'); shot('g2_several'); tap_on('Add 3 buttons', wait=1.2); shot('g3_added')
+    tap_on('Buttons', wait=1.2); scroll_to('Q'); tap_on('Q'); tap_on('E'); tap_on('Mouse'); tap_on('Scroll up'); shot('g2_several'); tap_on('Add 3 buttons', wait=1.2); shot('g3_added')
     expect('three were added', [c['bindings'] for c in controls()[-3:]], [[['KEY_Q']], [['KEY_E']], [['WHEEL_UP']]])
     tap_on('Undo')
     for name, type in (('Stick', 'STICK'), ('D-pad', 'DPAD'), ('Touchpad', 'TOUCHPAD')):
@@ -246,10 +246,10 @@ def new_user():
 @step
 def settings():
     stop_app(); sh(f'am start -W -n {PKG}/com.limelight.preferences.StreamSettings'); time.sleep(4); shot('m1_settings')
-    for _ in range(14):
+    for _ in range(25):
         if find('Show on-screen controls'): break
-        swipe(1300, 1000, 1300, 250, 400, 0.8)
-    swipe(1300, 1000, 1300, 500, 600, 1); shot('m2_controls'); print(texts())
+        swipe(600, 2000, 600, 700, 400, 0.8)
+    swipe(600, 1900, 600, 900, 600, 1); shot('m2_controls', 700); print(texts())
     stop_app()
 
 @step

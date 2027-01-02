@@ -152,6 +152,8 @@ public class SideMenu extends Dialog {
         currentPage = Math.max(0, Math.min(page, pages.size() - 1));
         // A single page needs no tabs
         ((View) tabs.getParent()).setVisibility(pages.size() > 1 ? View.VISIBLE : View.GONE);
+        pageView.setPaddingRelative(toPixels(pages.size() > 1 ? 4 : 12), pageView.getPaddingTop(),
+                pageView.getPaddingEnd(), pageView.getPaddingBottom());
         show();
     }
 
@@ -269,6 +271,10 @@ public class SideMenu extends Dialog {
         /** Builds the page again, because it has other entries now. */
         public void refresh() {
             int focused = view.indexOfChild(view.getFocusedChild());
+            if (focused >= 0) {
+                // Otherwise, the focus can move to another tab and show its page
+                tab.requestFocus();
+            }
             fill();
             if (focused >= 0 && view.getChildCount() > 0) {
                 view.getChildAt(Math.min(focused, view.getChildCount() - 1)).requestFocus();

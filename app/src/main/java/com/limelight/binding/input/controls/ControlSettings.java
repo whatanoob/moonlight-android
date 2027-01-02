@@ -15,10 +15,10 @@ import java.util.Map;
 final class ControlSettings {
     /** Colors that can be told apart on top of most games. */
     private static final int[] COLORS = {
-            Control.DEFAULT_COLOR, 0xFFFFFF, 0x1E1E24, 0xF87171, 0xFB923C, 0xFACC15, 0x4ADE80, 0x2DD4BF, 0x60A5FA, 0xA78BFA, 0xF472B6
+            Control.DEFAULT_COLOR, 0x9A9AA2, 0x1E1E24, 0xF87171, 0xFB923C, 0xFACC15, 0x4ADE80, 0x2DD4BF, 0x60A5FA, 0xA78BFA, 0xF472B6
     };
     private static final int[] COLOR_NAMES = {
-            R.string.color_gray, R.string.color_white, R.string.color_black, R.string.color_red, R.string.color_orange,
+            R.string.color_white, R.string.color_gray, R.string.color_black, R.string.color_red, R.string.color_orange,
             R.string.color_yellow, R.string.color_green, R.string.color_teal, R.string.color_blue, R.string.color_purple, R.string.color_pink
     };
 

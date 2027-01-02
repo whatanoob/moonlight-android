@@ -54,7 +54,7 @@ public final class Control {
     static final int UP = 0, RIGHT = 1, DOWN = 2, LEFT = 3, DOUBLE_TAP = 4;
     static final int TOUCH = 0, TAP = 1;
 
-    static final int DEFAULT_COLOR = 0x888888;
+    static final int DEFAULT_COLOR = 0xFFFFFF;
     static final int DEFAULT_PRESSED_COLOR = 0xDCDCDE;
     static final int DEFAULT_FILL_OPACITY = 40;
     static final int NO_FILL = -1;

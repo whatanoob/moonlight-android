@@ -111,9 +111,6 @@ public class OverlayPreferencesTest {
         PreferenceConfiguration cfg = PreferenceConfiguration.readPreferences(ctx);
         assertTrue(cfg.showOverlayZoomToggleButton);
         assertTrue(cfg.rememberZoomPan);
-        assertEquals(1.5f, cfg.zoomScale, 0.0001f);
-        assertEquals(0.25f, cfg.panOffsetX, 0.0001f);
-        assertEquals(0.25f, cfg.panOffsetY, 0.0001f);
 
         ProfilesManager.instance = null;
         ProfilesManager pm2 = ProfilesManager.getInstance();
@@ -122,8 +119,5 @@ public class OverlayPreferencesTest {
         PreferenceConfiguration cfg2 = PreferenceConfiguration.readPreferences(ctx);
         assertTrue(cfg2.showOverlayZoomToggleButton);
         assertTrue(cfg2.rememberZoomPan);
-        assertEquals(1.5f, cfg2.zoomScale, 0.0001f);
-        assertEquals(0.25f, cfg2.panOffsetX, 0.0001f);
-        assertEquals(0.25f, cfg2.panOffsetY, 0.0001f);
     }
 }

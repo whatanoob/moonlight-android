@@ -107,7 +107,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
         editingKeys = false;
         menu.addPage(R.drawable.ic_side_menu_stream, R.string.side_menu_stream, page -> addStreamPage(menu, page));
         menu.addPage(R.drawable.ic_side_menu_controls, R.string.side_menu_controls, page -> addControlsPage(menu, page, device));
-        menu.addPage(R.drawable.ic_side_menu_mouse, R.string.side_menu_touch, this::addTouchPage);
+        menu.addPage(R.drawable.ic_side_menu_touch_multi, R.string.side_menu_touch, this::addTouchPage);
         menu.addPage(R.drawable.ic_side_menu_keys, R.string.side_menu_keys, page -> addKeysPage(menu, page));
         menu.addPage(R.drawable.ic_side_menu_pc, R.string.side_menu_pc, page -> addPcPage(menu, page));
         menu.setOnDismissListener(dialog -> lastPage = menu.getCurrentPage());
@@ -178,7 +178,6 @@ public class GameMenu implements Game.GameMenuCallbacks {
                     R.string.touch_trackpad_summary, TRACKPAD_DOUBLE_TAP, TRACKPAD_LONG_PRESS);
             addTouchMode(page, R.drawable.ic_side_menu_touch_off, R.string.touch_off,
                     R.string.touch_off_summary, TOUCH_DISABLED);
-            addTouchModeSettings(page);
         }
         page.addTitle(getString(R.string.side_menu_mouse));
         if (game.hasMouse()) {
@@ -204,12 +203,14 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 page.refresh();
             }
         });
+        if (modes.contains(game.getMouseMode())) {
+            addTouchModeSettings(page);
+        }
     }
 
     private void addTouchModeSettings(SideMenu.Page page) {
         switch (game.getMouseMode()) {
             case MULTI_TOUCH:
-                page.addTitle(getString(R.string.mouse_mode_multi_touch));
                 page.addSlider(getString(R.string.touch_swipe_speed), getString(R.string.touch_swipe_speed_summary),
                         MIN_SPEED, MAX_SPEED, SPEED_STEP, game::getSwipeSpeed, GameMenu::toPercent, game::setSwipeSpeed, () -> {
                             game.saveTouchSpeed();
@@ -222,14 +223,12 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 break;
             case ABSOLUTE_TOUCH:
             case ABSOLUTE_TOUCH_SWAPPED:
-                page.addTitle(getString(R.string.mouse_mode_absolute_touch));
                 page.addSwitch(0, getString(R.string.touch_swap_clicks), getString(R.string.touch_swap_clicks_summary),
                         () -> game.getMouseMode() == ABSOLUTE_TOUCH_SWAPPED,
                         () -> game.setMouseMode(game.getMouseMode() == ABSOLUTE_TOUCH ? ABSOLUTE_TOUCH_SWAPPED : ABSOLUTE_TOUCH));
                 break;
             case TRACKPAD_DOUBLE_TAP:
             case TRACKPAD_LONG_PRESS:
-                page.addTitle(getString(R.string.touch_trackpad));
                 page.addSlider(getString(R.string.touch_trackpad_speed), null,
                         MIN_SPEED, MAX_SPEED, SPEED_STEP, game::getTrackpadSpeed, GameMenu::toPercent, game::setTrackpadSpeed, game::saveTouchSpeed);
                 page.addTitle(getString(R.string.touch_drag));

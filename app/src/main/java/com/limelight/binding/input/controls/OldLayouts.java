@@ -146,8 +146,10 @@ final class OldLayouts {
                 return new Placement((float) json.getDouble("X"), (float) json.getDouble("Y"),
                         (float) json.optDouble("SCALE_X", 1), (float) json.optDouble("SCALE_Y", 1));
             }
+            // These were made in landscape, which the screen may still be turning to
             return Placement.fromPixels(json.getInt("LEFT"), json.getInt("TOP"), json.getInt("WIDTH"), json.getInt("HEIGHT"),
-                    screen.widthPixels, screen.heightPixels, Layouts.getButtonSize(screen) * type.sizeFactor);
+                    Math.max(screen.widthPixels, screen.heightPixels), Math.min(screen.widthPixels, screen.heightPixels),
+                    Layouts.getButtonSize(screen) * type.sizeFactor);
         } catch (JSONException e) {
             return null;
         }
