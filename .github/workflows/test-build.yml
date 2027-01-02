@@ -1,4 +1,4 @@
-# Builds a test APK that installs next to Artemide.
+# Builds an APK of Artevibe that installs next to Artemide.
 # It does not run for main yet: the signing key is in the cache of test-build/latest, and a build
 # with another key would not install as an update.
 name: Test build
@@ -37,10 +37,10 @@ jobs:
           mkdir -p ~/.android
           [ -f ~/.android/debug.keystore ] || keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           keytool -list -keystore ~/.android/debug.keystore -storepass android
-      - name: Give the test app its own name and ID so it installs next to Artemide
+      - name: Give the app its own ID so it installs next to Artemide
         run: |
-          sed -i 's/applicationIdSuffix "\.perf"/applicationIdSuffix ".test"/; s/"Artemide\( (\(Root\|Game\))\)\?"/"Artemide Test\1"/' app/build.gradle
-          grep -n '"\.test"\|Artemide Test' app/build.gradle
+          sed -i 's/applicationIdSuffix "\.perf"/applicationIdSuffix ".test"/' app/build.gradle
+          grep -n '"\.test"' app/build.gradle
       - name: Build
         env:
           ANDROID_USER_HOME: /home/runner/.android
@@ -49,7 +49,7 @@ jobs:
           "$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs app/build/outputs/apk/nonRoot_game/perf/*arm64-v8a*.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: artemide-test-arm64
+          name: artevibe-arm64
           path: app/build/outputs/apk/**/*arm64-v8a*.apk
           if-no-files-found: error
 
