@@ -1,4 +1,6 @@
-# Builds a sideloadable test APK. Keep this branch out of pull requests.
+# Builds a test APK that installs next to Artemide.
+# It does not run for main yet: the signing key is in the cache of test-build/latest, and a build
+# with another key would not install as an update.
 name: Test build
 
 on:

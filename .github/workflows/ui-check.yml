@@ -1,9 +1,10 @@
-# Runs the app on an emulator and prints screenshots to the log. Keep this branch out of pull requests.
+# Runs the app on an emulator and prints screenshots to the log.
 name: UI check
 
 on:
   push:
     branches: ["ui-check/**"]
+  workflow_dispatch:
 
 permissions:
   contents: read

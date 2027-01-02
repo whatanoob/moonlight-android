@@ -1,85 +1,117 @@
-# Artemis Android
+# Artevibe
 
-Previously named Moonlight Noir
+A fork of [Artemide](https://github.com/derflacco/moonlight-android), the Android client for streaming games from your PC, with some tweaks, features and fixes that I had Claude Opus 5.6 work on.
 
-An open source client for [Apollo](https://github.com/ClassicOldSong/Apollo)/[Sunshine](https://github.com/LizardByte/Sunshine).
+> [!WARNING]
+> **This is a personal project, and it isn't thoroughly tested.** The changes were mostly checked on an emulator, without a real stream. I use the app myself, but I don't intend to spend much time testing it, so expect bugs. I make no promises about active development or support.
+>
+> That's also why these changes aren't all pull requests to Artemide: I don't want to waste its developer's time with features I haven't properly tested.
+>
+> **If you just want a good streaming app, use [Artemide](https://github.com/derflacco/moonlight-android).** Please don't report problems with this fork there.
 
-Artemis Android will allow you to stream your collection of games from your Windows PC to your Android device,
-whether in your own home or over the internet.
+It's based on Artemide's [`Artemide_Experimental_Async`](https://github.com/derflacco/moonlight-android/tree/Artemide_Experimental_Async) branch, and has everything that branch had when it was last merged. This project isn't affiliated with Artemide's developer or with Anthropic.
 
-Artemis is currently the best fork of Moonlight with loads of optimizations for office usage.
+## Features
 
-A more seamless experience with virtual display will be Artemis paired with [Apollo](https://github.com/ClassicOldSong/Apollo).
+Tap a feature to see what it does. The screenshots are from an emulator, so they show a colored background instead of a game.
 
-# Features
+<details>
+<summary><h3>Layout editor</h3><br>Move, resize and line up the on-screen special keys while streaming, with a grid and undo.</summary>
 
-If you switch back to the main stream version, you'll be missing the following awesome features which are very unlikely to be added there:
+It replaces the old move, resize and hide modes. Open it while streaming with **back → Controls → Edit layout**.
 
-1. Custom virtual buttons with import and export support.
-2. [Custom resolutions](https://github.com/moonlight-stream/moonlight-android/pull/1349).
-3. Custom bitrates.
-4. [Multiple mouse mode switching](https://github.com/moonlight-stream/moonlight-android/pull/1304) (normal mouse, [multi-touch](https://github.com/moonlight-stream/moonlight-android/pull/1364), touchpad, disabled, local cursor mode).
-5. Optimized virtual gamepad skins and free joystick.
-6. External monitor mode.
-7. Joycon D-pad support.
-8. Simplified performance information display.
-9. [Game back menu](https://github.com/moonlight-stream/moonlight-android/pull/1171).
-10. Custom shortcut commands.
-11. Easy soft keyboard switching.
-12. Portrait mode.
-13. Display on top mode, useful for foldable phones.
-14. [Virtual touchpad space and sensitivity adjustment](https://github.com/moonlight-stream/moonlight-android/issues/1348#issuecomment-2236344729) for playing right-click view games, such as Warcraft.
-15. Force use device's own vibration motor (in case your gamepad's vibration is not effective).
-16. Gamepad debugging page to view gamepad vibration and gyroscope information, as well as Android kernel version information.
-17. Trackpad tap/scrolling support
-18. Natural track pad mode with touch screen
-19. Non-QWERTY keyboard layout support
-20. Quick Meta key with physical BACK button
-21. Frame rate lock fix for some devices
-22. Video scale mode: Fit/Fill/Stretch
-23. View pan/zoom support
-24. Rotate screen in-game
-25. Add option to quit app directly
-26. Samsung DeX scrolling support
-27. Proper click/scroll/right-click for trackpad on generic Android tablet when using local cursor
-28. Virtual Display integration with [Apollo](https://github.com/ClassicOldSong/Apollo)
-29. Server Command integration with [Apollo](https://github.com/ClassicOldSong/Apollo)
-30. Clipboard sync (requires Apollo)
-31. SBS 3D for external Displays (Using AI MiDaS v2 Lite)
-32. Native AAudio low-latency audio renderer on Android O+ when system audio effects are disabled, with AudioTrack fallback.
+![Dragging a button in the layout editor, with a line that shows it is level with another button](docs/screenshots/editor-lining-up.jpg)
 
-# Disclaimer
+- **Floating toolbar** that you can drag out of the way, with undo and redo.
+- **Grid** that buttons snap to. They also snap into line with each other.
+- **Size slider** that keeps a button's shape, with 1× as the default size.
+- **Several buttons at once:** drag across them, or hold each extra one. You can then line them up, space them evenly or give them the same size.
 
-This is the `go away` version of Moonlight Android.
+The arrow in the toolbar opens exact values for the size and position, which you can also type. Width and height can be changed separately, for example to make an oval.
 
-I got kicked from Moonlight and Sunshine's Discord server literally for helping people out.
+![Changing the width and height of a button separately](docs/screenshots/editor-exact-size.jpg)
 
-This is what I got for finding a bug, opened an issue, getting no response, troubleshoot myself, fixed the issue myself, shared it by PR to the main repo hoping my efforts can help someone else during the maintainance gap.
+The **+** button lists every key, to add or remove them.
 
-Yes, I'm going away. Fixes and improvements on this fork are not necessarily be merged to the main repo either. I have also started [a fork of Sunshine called Apollo](https://github.com/ClassicOldSong/Apollo) and will add useful features that will never get merged by the main repo shortly. [Apollo](https://github.com/ClassicOldSong/Apollo) and [Moonlight Noir](https://github.com/ClassicOldSong/moonlight-android) will no longer be compatible with OG Sunshine and OG Moonlight eventually, but they'll work even better with much more carefully designed features.
+![The list of buttons that can be added or removed](docs/screenshots/editor-add-buttons.jpg)
 
-The main repo had stayed silent for 5 months, with nobody actually responding to issues, and people are getting totally no help besides the limited FAQ in their Discord server. I tried to answer issues and questions, solve problems within my ablilty but I got kicked out just for helping others.
+Layouts are stored relative to the screen, so they fit other screen sizes. You can copy and paste them as text or import them from a file without going back to the settings. Importing from a file closes the stream for a moment and reconnects afterwards.
 
-**PRs for feature improvements are welcomed here unlike the main repo, your ideas are more likely to be appreciated and your efforts are actually being respected. We welcome people who can and willing to share their efforts, helping yourselves and other people in need.**
+The gear that used to be on the stream is off by default. To bring it back, turn on **Show the layout editor button** under **Special Key Layout** in the settings.
 
-**Update**: They have contacted me and apologized for this incident, but the fact it **happened** still motivated me to start my own fork.
+The on-screen *controller* still uses Artemide's own editor.
 
-## Downloads
-* [Download APK directly](https://github.com/ClassicOldSong/moonlight-android/releases)
-* [Use Obtainium](https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.limelight.noir%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FClassicOldSong%2Fmoonlight-android%22%2C%22author%22%3A%22ClassicOldSong%22%2C%22name%22%3A%22Artemis%22%2C%22additionalSettings%22%3A%22%7B%5C%22apkFilterRegEx%5C%22%3A%5C%22nonRoot%5C%22%2C%5C%22matchGroutToUse%5C%22%3A%5C%22%241%5C%22%2C%5C%22versionExtractionRegEx%5C%22%3A%5C%22v(.%2B)%5C%22%7D%22%7D) (recommended)
+</details>
+
+<details>
+<summary><h3>A layout for each app</h3><br>Give a game its own on-screen layout, or share one between all of them.</summary>
+
+Every app can have its own layout, use one of the five profiles, or share the same layout as the other apps. Tap **Layout** in the editor's toolbar to choose.
+
+![Choosing which layout an app uses](docs/screenshots/app-layouts.jpg)
+
+This goes by the apps in your PC's app list. Games that you start from the Desktop or from Steam Big Picture share that entry's layout.
+
+</details>
+
+<details>
+<summary><h3>New stream menu</h3><br>The back button opens a side panel with tabs instead of a list.</summary>
+
+![The Controls tab of the stream menu](docs/screenshots/menu-controls.jpg)
+
+- **Switches** show what is on, and work without closing the menu.
+- **Mouse** shows which touch mode is active.
+- **Keys** has your custom keys first, then the built-in shortcuts.
+- It opens on the tab you used last, and also works with a controller.
+
+![The Keys tab of the stream menu](docs/screenshots/menu-keys.jpg)
+
+</details>
+
+<details>
+<summary><h3>Zoom keys</h3><br>On-screen keys that switch to a zoomed view and back.</summary>
+
+Each key remembers its own view, so you can have several.
+
+- **Hold** the key to choose a view, by moving and zooming with your fingers. **Tap** it to save.
+- After that, **tap** it to switch the view on or off.
+
+The key stays lit while its view is shown.
+
+![The Zoom 1 key, lit while its view is shown](docs/screenshots/zoom-key.jpg)
+
+To get one, import a file like this with **Import Custom Keys** in the settings, then add the key in the layout editor. Importing replaces your current custom keys, so include those in the file too.
+
+```json
+{
+  "data": [
+    { "id": "zoom1", "name": "Zoom 1", "action": "toggle_zoom" },
+    { "id": "zoom2", "name": "Zoom 2", "action": "toggle_zoom" }
+  ]
+}
+```
+
+</details>
+
+## Fixes
+
+- **Touch while zoomed:** in both Absolute touch and Multi touch mode, taps now land where you touch while Pan/Zoom is active. Before, they were offset.
+- **Layout profiles:** the five profiles in the settings were all called "Profile 1".
 
 ## Building
-* Install Android Studio and the Android NDK
-* Run ‘git submodule update --init --recursive’ from within moonlight-android/
-* In moonlight-android/, create a file called ‘local.properties’. Add an ‘ndk.dir=’ property to the local.properties file and set it equal to your NDK directory.
-* Build the APK using Android Studio or gradle
 
-## Authors
+There are no releases at the moment, so you have to build the app yourself:
 
-* [Cameron Gutman](https://github.com/cgutman)  
-* [Diego Waxemberg](https://github.com/dwaxemberg)  
-* [Aaron Neyer](https://github.com/Aaronneyer)  
-* [Andrew Hennessy](https://github.com/yetanothername)
+1. Clone the repository with `git clone --recursive`.
+2. Install the Android SDK (platform 36), NDK 27.0.12077973 and JDK 17.
+3. Run `./gradlew assembleNonRoot_gameDebug`.
 
-Moonlight is the work of students at [Case Western](http://case.edu) and was
-started as a project at [MHacks](http://mhacks.org).
+## Credits and license
+
+Nearly everything in this app is the work of others:
+
+- [Artemide](https://github.com/derflacco/moonlight-android) by derflacco
+- [Artemis](https://github.com/ClassicOldSong/moonlight-android) (formerly Moonlight Noir) by ClassicOldSong
+- [Moonlight Android](https://github.com/moonlight-stream/moonlight-android) by Cameron Gutman, Diego Waxemberg, Aaron Neyer, Andrew Hennessy and the other Moonlight contributors
+
+It is licensed under the [GNU General Public License v3.0](LICENSE.txt). See also the [third-party notices](THIRD_PARTY_NOTICES.md).
