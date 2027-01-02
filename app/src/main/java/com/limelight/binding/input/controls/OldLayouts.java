@@ -46,7 +46,7 @@ final class OldLayouts {
     private OldLayouts(Context context) {
         this.context = context;
         settings = ProfilesManager.getInstance().getOverlayingSharedPreferences(context);
-        screen = context.getResources().getDisplayMetrics();
+        screen = Layouts.getScreen(context);
     }
 
     /** @return the controls of a layout that an older version saved, or null if there is none */

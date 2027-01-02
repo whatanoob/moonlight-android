@@ -386,6 +386,8 @@
     <string name="toggle_pan_zoom_mode">Toggle Pan/Zoom Mode</string>
     <string name="pan_zoom_mode_enabled">Pan/Zoom Mode Enabled</string>
     <string name="pan_zoom_mode_disabled">Pan/Zoom Mode Disabled</string>
+    <string name="zoom_key_choosing">Move and zoom the picture, then tap the key to save</string>
+    <string name="zoom_key_saved">View saved for this app</string>
     <string name="zoom_key_hint">Hold the zoom key to choose what it shows</string>
 
     <string name="title_analog_scrolling">Use an analog stick to scroll</string>

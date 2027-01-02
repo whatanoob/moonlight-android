@@ -1,6 +1,9 @@
 package com.limelight.binding.input.controls;
 
+import android.content.Context;
+import android.hardware.display.DisplayManager;
 import android.util.DisplayMetrics;
+import android.view.Display;
 
 import com.limelight.R;
 
@@ -59,6 +62,13 @@ final class Layouts {
     private static final int BUTTON_CELLS = 10;
 
     private Layouts() {
+    }
+
+    /** @return the whole screen, without leaving out any bars like the metrics of an app do */
+    static DisplayMetrics getScreen(Context context) {
+        DisplayMetrics screen = new DisplayMetrics();
+        ((DisplayManager) context.getSystemService(Context.DISPLAY_SERVICE)).getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(screen);
+        return screen;
     }
 
     /** @return the size of a button that was not resized, which doesn't depend on how the screen is rotated */

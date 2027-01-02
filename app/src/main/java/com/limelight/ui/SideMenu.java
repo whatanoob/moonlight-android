@@ -178,9 +178,6 @@ public class SideMenu extends Dialog {
 
         Page page = pages.get(currentPage);
         selectPage(page);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            page.tab.setFocusedByDefault(true);
-        }
         page.tab.requestFocus();
 
         scrim.setAlpha(0);
@@ -218,6 +215,10 @@ public class SideMenu extends Dialog {
         currentPage = pages.indexOf(selected);
         for (Page page : pages) {
             page.tab.setActivated(page == selected);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                // The focus goes here if it is lost, which would otherwise show another page
+                page.tab.setFocusedByDefault(page == selected);
+            }
         }
         if (selected.view.getParent() == null) {
             selected.fill();

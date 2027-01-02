@@ -4359,10 +4359,12 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     public void toggleZoomMode() {
         this.isPanZoomMode = !this.isPanZoomMode;
+        boolean isZoomKeyView = panZoomHandler.getActiveZoomKey() != null;
         if (this.isPanZoomMode) {
-            Toast.makeText(this, getString(R.string.pan_zoom_mode_enabled), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(isZoomKeyView ? R.string.zoom_key_choosing : R.string.pan_zoom_mode_enabled), Toast.LENGTH_SHORT).show();
         } else {
-            Toast.makeText(this, getString(R.string.pan_zoom_mode_disabled), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(isZoomKeyView ? R.string.zoom_key_saved : R.string.pan_zoom_mode_disabled), Toast.LENGTH_SHORT).show();
+            panZoomHandler.saveZoomedView();
         }
         updateZoomButtonAppearance();
 
@@ -4535,7 +4537,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         updateTrackpadSpeed();
 
         // Always exit zoom mode if mouse mode has changed
-        isPanZoomMode = false;
+        if (isPanZoomMode) {
+            isPanZoomMode = false;
+            panZoomHandler.saveZoomedView();
+        }
         updateZoomButtonAppearance();
     }
 

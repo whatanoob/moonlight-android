@@ -2,6 +2,7 @@ package com.limelight.binding.input.controls;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.DisplayMetrics;
 
 import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
@@ -32,6 +33,12 @@ public class LayoutFileTest {
 
     private void setSetting(String key, boolean value) {
         PreferenceManager.getDefaultSharedPreferences(context).edit().putBoolean(key, value).commit();
+    }
+
+    // Layouts were made in landscape
+    private float getLongSide() {
+        DisplayMetrics screen = Layouts.getScreen(context);
+        return Math.max(screen.widthPixels, screen.heightPixels);
     }
 
     private void saveOld(String file, String key, String value) {
@@ -91,7 +98,7 @@ public class LayoutFileTest {
         assertEquals("One", find(controls, Binding.KEY_1).label);
         // Modifiers could be locked with a long press
         assertEquals(Control.Mode.LOCK, find(controls, Binding.KEY_ALT).mode);
-        int width = context.getResources().getDisplayMetrics().widthPixels;
+        float width = getLongSide();
         assertEquals(30f / width, find(controls, Binding.KEY_A).placement.x, 0.001f);
 
         setSetting("checkbox_show_onscreen_controls", true);
@@ -112,7 +119,7 @@ public class LayoutFileTest {
         assertNotNull(find(controls, Binding.LEFT_STICK_UP));
         assertNull(find(controls, Binding.PAD_BACK));
         // The button at the bottom is B, like on Nintendo's controllers
-        int width = context.getResources().getDisplayMetrics().widthPixels;
+        float width = getLongSide();
         assertEquals(30f / width, find(controls, Binding.PAD_B).placement.x, 0.001f);
     }
 

@@ -5,7 +5,7 @@ import android.content.SharedPreferences;
 
 import com.limelight.LimeLog;
 import com.limelight.R;
-import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.profiles.ProfilesManager;
 import com.limelight.utils.KeyConfigHelper;
 
 import org.json.JSONArray;
@@ -21,6 +21,8 @@ public final class MenuKeys {
     /** The SharedPreferences file with the keys, for backups. */
     public static final String PREFERENCES = "MenuKeys";
     private static final String KEYS = "keys";
+    /** A setting of older versions. */
+    private static final String HIDE_DEFAULTS = "checkbox_enable_clear_default_special_button";
 
     public static final class Key {
         /** Also identifies the view of a zoom key. */
@@ -77,7 +79,7 @@ public final class MenuKeys {
                 keys.add(new Key("custom_" + id, key.name, "", bindings));
             }
         }
-        if (!PreferenceConfiguration.readPreferences(context).disableDefaultExtraKeys) {
+        if (!ProfilesManager.getInstance().getOverlayingSharedPreferences(context).getBoolean(HIDE_DEFAULTS, false)) {
             keys.addAll(getDefaults(context));
         }
         return keys;

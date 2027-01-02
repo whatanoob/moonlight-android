@@ -45,7 +45,7 @@ public final class LayoutStore {
                 return converted;
             }
         }
-        return Layouts.createGamepad(context.getResources().getDisplayMetrics());
+        return Layouts.createGamepad(Layouts.getScreen(context));
     }
 
     static void save(Context context, String layout, List<Control> controls) {
@@ -54,7 +54,7 @@ public final class LayoutStore {
 
     /** Goes back to the layout that the app comes with. */
     public static void reset(Context context, String layout) {
-        save(context, layout, Layouts.createGamepad(context.getResources().getDisplayMetrics()));
+        save(context, layout, Layouts.createGamepad(Layouts.getScreen(context)));
     }
 
     static List<Control> readControls(JSONArray json) throws JSONException {

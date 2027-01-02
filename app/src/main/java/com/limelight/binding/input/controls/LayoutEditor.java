@@ -608,7 +608,7 @@ final class LayoutEditor {
             known.addAll(control.getBindings(0));
         }
         selection.clear();
-        for (Control control : Layouts.createGamepad(context.getResources().getDisplayMetrics())) {
+        for (Control control : Layouts.createGamepad(Layouts.getScreen(context))) {
             if (!known.contains(control.getBindings(0).get(0))) {
                 controls.add(control);
                 selection.add(control.id);
@@ -701,7 +701,7 @@ final class LayoutEditor {
 
     /** Goes back to the layout that the app comes with. */
     void restoreOriginal() {
-        replaceAll(Layouts.createGamepad(context.getResources().getDisplayMetrics()));
+        replaceAll(Layouts.createGamepad(Layouts.getScreen(context)));
     }
 
     void copyLayout() {
