@@ -2,7 +2,6 @@ package com.limelight;
 
 
 import static com.limelight.StartExternalDisplayControlReceiver.requestFocusToExternalDisplayControl;
-import static com.limelight.binding.input.KeyboardTranslator.getModifier;
 import static com.limelight.utils.ExternalDisplayControlActivity.SECONDARY_SCREEN_NOTIFICATION_ID;
 import static com.limelight.utils.ExternalDisplayControlActivity.closeExternalDisplayControl;
 import static com.limelight.utils.ServerHelper.getActiveDisplay;
@@ -21,9 +20,12 @@ import com.limelight.binding.input.driver.UsbDriverService;
 import com.limelight.binding.input.evdev.EvdevListener;
 import com.limelight.binding.input.touch.TouchContext;
 import com.limelight.binding.input.touch.TrackpadContext;
-import com.limelight.binding.input.virtual_controller.VirtualController;
-import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardController;
-import com.limelight.binding.input.virtual_controller.keyboard.LayoutProfiles;
+import com.limelight.binding.input.controls.Binding;
+import com.limelight.binding.input.controls.ControlInput;
+import com.limelight.binding.input.controls.LayoutProfiles;
+import com.limelight.binding.input.controls.LayoutStore;
+import com.limelight.binding.input.controls.OnScreenControls;
+import com.limelight.binding.input.controls.ZoomView;
 import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardLayoutController;
 import com.limelight.binding.video.CrashListener;
 import com.limelight.binding.video.MediaCodecDecoderRenderer;
@@ -113,7 +115,6 @@ import android.widget.ImageButton;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.NotificationManagerCompat;
-import androidx.preference.PreferenceManager;
 
 import android.os.Looper;
 import java.nio.charset.StandardCharsets;
@@ -206,9 +207,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     private ControllerHandler controllerHandler;
     private KeyboardTranslator keyboardTranslator;
-    private VirtualController virtualController;
-
-    private KeyBoardController keyBoardController;
+    private OnScreenControls onScreenControls;
+    private LayoutProfiles layoutProfiles;
+    private final ControlHost controlHost = new ControlHost();
+    // For the keys in the menu
+    private final ControlInput menuInput = new ControlInput(controlHost);
 
     private KeyBoardLayoutController keyBoardLayoutController;
 
@@ -604,19 +607,33 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 this,
                 streamContainer.getSurfaceView(),
                 streamContainer,
-                prefConfig
+                prefConfig,
+                new PanZoomHandler.ZoomedViews() {
+                    @Override
+                    public ZoomView get(String key) {
+                        LayoutProfiles profiles = getLayoutProfiles();
+                        return LayoutStore.getZoomView(Game.this, profiles.getActive(), profiles.getAppKey(), key);
+                    }
+
+                    @Override
+                    public void set(String key, ZoomView view) {
+                        LayoutProfiles profiles = getLayoutProfiles();
+                        LayoutStore.setZoomView(Game.this, profiles.getActive(), profiles.getAppKey(), key, view);
+                    }
+                }
         );
 
-        // Restore previous zoom & pan if enabled and saved
+        // Restore what was shown of this app the last time
         if (prefConfig.rememberZoomPan) {
             streamContainer.post(() -> {
-                panZoomHandler.setInitialZoomAndPan(
-                        prefConfig.zoomScale,
-                        prefConfig.panOffsetX,
-                        prefConfig.panOffsetY
-                );
-                panZoomHandler.restoreZoomedViews(prefConfig.zoomedViews);
-                updateZoomKeys();
+                ZoomView lastView = LayoutStore.getLastView(this, getLayoutProfiles().getAppKey());
+                if (lastView != null) {
+                    panZoomHandler.showView(lastView);
+                    if (onScreenControls != null) {
+                        panZoomHandler.findActiveZoomKey(onScreenControls.getZoomKeys());
+                    }
+                    updateZoomKeys();
+                }
             });
         }
 
@@ -850,6 +867,11 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             }
         }
 
+        // These can include a gamepad, which the host has to know about from the start
+        if (prefConfig.showOnScreenControls) {
+            showOnScreenControls();
+        }
+
         int gamepadMask = ControllerHandler.getAttachedControllerMask(this);
         if (!prefConfig.multiController) {
             // Always set gamepad 1 present for when multi-controller is
@@ -958,20 +980,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             initMouseMode();
         }
 
-        if (prefConfig.onscreenController) {
-            // create virtual onscreen controller
-            if (prefConfig.hideOSCWhenHasGamepad) {
-                if (!controllerHandler.hasController()) {
-                    initVirtualController();
-                }
-            } else {
-                initVirtualController();
-            }
-        }
-
-        //特殊按键屏幕布局
-        if(prefConfig.enableKeyboard){
-            initKeyboardController();
+        if (onScreenControls != null) {
+            onScreenControls.setGamepadConnected(controllerHandler.hasController());
         }
 
         if (!decoderRenderer.isAvcSupported()) {
@@ -1167,25 +1177,27 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
-    private void initKeyboardController(){
-        // Some hosts only number their apps
-        String appKey = TextUtils.isEmpty(appUUID)
-                ? getIntent().getStringExtra(EXTRA_PC_UUID) + "_" + appId
-                : appUUID;
-        keyBoardController = new KeyBoardController(conn, (FrameLayout)rootView, this,
-                new LayoutProfiles(this, appKey, appName));
-        keyBoardController.refreshLayout();
-        keyBoardController.show();
+    private LayoutProfiles getLayoutProfiles() {
+        if (layoutProfiles == null) {
+            // Some hosts only number their apps
+            String appKey = TextUtils.isEmpty(appUUID)
+                    ? getIntent().getStringExtra(EXTRA_PC_UUID) + "_" + appId
+                    : appUUID;
+            layoutProfiles = new LayoutProfiles(this, appKey, appName);
+        }
+        return layoutProfiles;
+    }
+
+    private void showOnScreenControls() {
+        if (onScreenControls == null) {
+            onScreenControls = new OnScreenControls(this, (FrameLayout) rootView, controlHost, prefConfig, getLayoutProfiles());
+            onScreenControls.setGamepadConnected(controllerHandler != null && controllerHandler.hasController());
+        }
+        onScreenControls.show();
     }
 
     public Boolean isKeyboardLayoutVisible() {
         return keyBoardLayoutController != null && keyBoardLayoutController.shown;
-    }
-
-    private void initVirtualController(){
-        virtualController = new VirtualController(controllerHandler, (FrameLayout)rootView, this);
-        virtualController.refreshLayout();
-        virtualController.show();
     }
 
     private void initkeyBoardLayoutController(){
@@ -1194,32 +1206,41 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         keyBoardLayoutController.show();
     }
 
-    //显示隐藏虚拟特殊按键
-    public void toggleKeyboardController(){
-        if (keyBoardController==null) {
-            initKeyboardController();
-            return;
+    public void toggleOnScreenControls() {
+        if (areOnScreenControlsShown()) {
+            onScreenControls.hide();
+        } else {
+            showOnScreenControls();
         }
-        keyBoardController.toggleVisibility();
     }
 
-    public boolean isKeyboardControllerVisible() {
-        return keyBoardController != null && keyBoardController.shown;
+    public boolean areOnScreenControlsShown() {
+        return onScreenControls != null && onScreenControls.isShown();
     }
 
-    public void editKeyboardLayout() {
-        if (keyBoardController == null) {
-            initKeyboardController();
-        }
-        keyBoardController.openEditor();
+    public void editOnScreenControls() {
+        showOnScreenControls();
+        onScreenControls.openEditor();
     }
 
-    private boolean closeKeyboardLayoutEditor() {
-        if (keyBoardController == null || !keyBoardController.isEditing()) {
+    private boolean closeControlEditor() {
+        if (onScreenControls == null || !onScreenControls.isEditing()) {
             return false;
         }
-        keyBoardController.closeEditor();
+        onScreenControls.closeEditor();
         return true;
+    }
+
+    /** @return the layouts of the on-screen controls, and which of them this app uses */
+    public LayoutProfiles getControlLayouts() {
+        return getLayoutProfiles();
+    }
+
+    /** Call after another layout was chosen for this app. */
+    public void onControlLayoutChosen() {
+        if (onScreenControls != null) {
+            onScreenControls.load();
+        }
     }
 
     public void toggleFullKeyboard() {
@@ -1234,18 +1255,111 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         keyBoardLayoutController.toggleVisibility();
     }
 
-    //显示隐藏虚拟手柄控制器
-    public boolean isVirtualControllerVisible() {
-        return prefConfig.onscreenController;
-    }
-
-    public void toggleVirtualController(){
-        if (virtualController==null) {
-            initVirtualController();
-            prefConfig.onscreenController=true;
-            return;
+    /** Connects the on-screen controls with the stream. */
+    private final class ControlHost implements OnScreenControls.Host {
+        @Override
+        public void key(short code, boolean down, byte modifiers) {
+            if (connected) {
+                conn.sendKeyboardInput(code, down ? KeyboardPacket.KEY_DOWN : KeyboardPacket.KEY_UP,
+                        (byte) (modifiers | getModifierState()), (byte) 0);
+            }
         }
-        prefConfig.onscreenController= virtualController.switchShowHide() != 0;
+
+        @Override
+        public void mouseButton(int button, boolean down) {
+            if (!connected) {
+                return;
+            }
+            if (down) {
+                conn.sendMouseButtonDown((byte) button);
+            } else {
+                conn.sendMouseButtonUp((byte) button);
+            }
+        }
+
+        @Override
+        public void mouseMove(int x, int y) {
+            if (connected) {
+                conn.sendMouseMove((short) x, (short) y);
+            }
+        }
+
+        @Override
+        public void scroll(int clicks, boolean horizontal) {
+            if (!connected) {
+                return;
+            }
+            if (horizontal) {
+                conn.sendMouseHScroll((byte) clicks);
+            } else {
+                conn.sendMouseScroll((byte) clicks);
+            }
+        }
+
+        @Override
+        public void gamepad(int buttons, float leftX, float leftY, float rightX, float rightY, float leftTrigger, float rightTrigger) {
+            if (connected && controllerHandler != null) {
+                // The host expects a gamepad from now on, also if only a key of the menu uses it
+                prefConfig.onscreenController = true;
+                controllerHandler.reportOscState(buttons,
+                        toStick(leftX), toStick(leftY), toStick(rightX), toStick(rightY),
+                        (byte) Math.round(leftTrigger * 0xFF), (byte) Math.round(rightTrigger * 0xFF));
+            }
+        }
+
+        private short toStick(float value) {
+            return (short) (value * 0x7FFE);
+        }
+
+        @Override
+        public void app(Binding action) {
+            switch (action) {
+                case APP_PAN_ZOOM:
+                    toggleZoomMode();
+                    break;
+                case APP_MENU:
+                    showGameMenu(null);
+                    break;
+                case APP_PHONE_KEYBOARD:
+                    toggleKeyboard();
+                    break;
+                case APP_FULL_KEYBOARD:
+                    toggleFullKeyboard();
+                    break;
+                case APP_PERFORMANCE:
+                    toggleHUD();
+                    break;
+                case APP_SEND_CLIPBOARD:
+                    sendClipboard(true);
+                    break;
+                case APP_GET_CLIPBOARD:
+                    getClipboard(0);
+                    break;
+            }
+        }
+
+        @Override
+        public void onZoomKeyTapped(String id) {
+            Game.this.onZoomKeyTapped(id);
+        }
+
+        @Override
+        public void onZoomKeyHeld(String id) {
+            Game.this.onZoomKeyHeld(id);
+        }
+
+        @Override
+        public String getActiveZoomKey() {
+            return panZoomHandler == null ? null : panZoomHandler.getActiveZoomKey();
+        }
+
+        @Override
+        public void onControlsChanged() {
+            // The host keeps a gamepad connected for as long as this is set
+            if (areOnScreenControlsShown() && onScreenControls.usesGamepad()) {
+                prefConfig.onscreenController = true;
+            }
+        }
     }
 
     private void setPreferredOrientationForActivity() {
@@ -1256,7 +1370,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             int desiredOrientation = Configuration.ORIENTATION_UNDEFINED;
 
             // OSC doesn't properly support portrait displays, so don't use it in portrait mode by default
-            if (prefConfig.onscreenController) {
+            if (prefConfig.showOnScreenControls) {
                 desiredOrientation = Configuration.ORIENTATION_LANDSCAPE;
             }
 
@@ -1298,15 +1412,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Set requested orientation for possible new screen size
         setPreferredOrientationForActivity();
 
-        if (virtualController != null) {
-            // Refresh layout of OSC for possible new screen size
-            virtualController.refreshLayout();
-        }
-
-        if(keyBoardController != null){
-            keyBoardController.refreshLayout();
-        }
-
         if(keyBoardLayoutController != null){
             keyBoardLayoutController.refreshLayout();
         }
@@ -1328,12 +1433,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     overlayToggleButton.setVisibility(View.GONE);
                 }
 
-                if (virtualController != null) {
-                    virtualController.hide();
-                }
-
-                if (keyBoardController != null && keyBoardController.shown) {
-                    keyBoardController.hide(true);
+                if (onScreenControls != null) {
+                    onScreenControls.setSuspended(true);
                 }
 
                 if (keyBoardLayoutController!=null && keyBoardLayoutController.shown) {
@@ -1364,12 +1465,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
                 // Restore overlays to previous state when leaving PiP
 
-                if (virtualController != null) {
-                    virtualController.show();
-                }
-
-                if (keyBoardController != null && keyBoardController.shown) {
-                    keyBoardController.show();
+                if (onScreenControls != null) {
+                    onScreenControls.setSuspended(false);
                 }
 
                 if(keyBoardLayoutController!=null && keyBoardLayoutController.shown){
@@ -1936,13 +2033,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
         // Save zoom/pan before other cleanup
         if (prefConfig != null && prefConfig.rememberZoomPan && panZoomHandler != null) {
-            SharedPreferences basePrefs = PreferenceManager.getDefaultSharedPreferences(this);
-            basePrefs.edit()
-                    .putFloat("number_zoom_scale", panZoomHandler.getScaleFactor())
-                    .putFloat("number_pan_offset_x", panZoomHandler.getChildX())
-                    .putFloat("number_pan_offset_y", panZoomHandler.getChildY())
-                    .putString("zoomed_views", panZoomHandler.saveZoomedViews())
-                    .apply();
+            LayoutStore.setLastView(this, getLayoutProfiles().getAppKey(), panZoomHandler.getCurrentView());
         }
 
         if (connectedToUsbDriverService) {
@@ -1998,11 +2089,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         Dialog.closeDialogs();
         hideGameMenu();
 
-        if (virtualController != null) {
-            virtualController.hide();
+        if (onScreenControls != null) {
+            onScreenControls.releaseAll();
+            onScreenControls.hide();
         }
-        if (keyBoardController != null) {
-            keyBoardController.hide();
+        if (panZoomHandler != null) {
+            // Otherwise it is only saved once its key is tapped
+            panZoomHandler.saveZoomedView();
         }
 
         if(keyBoardLayoutController!=null){
@@ -2443,27 +2536,9 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         return true;
     }
 
-    public void sendKeys(short[] keys) {
-        final byte[] modifier = {(byte) 0};
-
-        for (short key : keys) {
-            conn.sendKeyboardInput(key, KeyboardPacket.KEY_DOWN, modifier[0], (byte) 0);
-
-            // Apply the modifier of the pressed key, e.g. CTRL first issues a CTRL event (without
-            // modifier) and then sends the following keys with the CTRL modifier applied
-            modifier[0] |= getModifier(key);
-        }
-
-        new Handler().postDelayed((() -> {
-            for (int pos = keys.length - 1; pos >= 0; pos--) {
-                short key = keys[pos];
-
-                // Remove the keys modifier before releasing the key
-                modifier[0] &= (byte) ~getModifier(key);
-
-                conn.sendKeyboardInput(key, KeyboardPacket.KEY_UP, modifier[0], (byte) 0);
-            }
-        }), GameMenu.KEY_UP_DELAY);
+    /** Presses keys together and releases them again. */
+    public void sendKeys(List<Binding> keys) {
+        menuInput.pressBriefly(keys);
     }
 
     public boolean handleFocusChange(boolean hasFocus) {
@@ -3307,13 +3382,6 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 if (eventSource == InputDevice.SOURCE_TOUCHPAD) {
                     return handleTouchInput(event, trackpadContextMap, false);
                 } else {
-                    if (virtualController != null &&
-                            (virtualController.getControllerMode() == VirtualController.ControllerMode.MoveButtons ||
-                                    virtualController.getControllerMode() == VirtualController.ControllerMode.ResizeButtons)) {
-                        // Ignore presses when the virtual controller is being configured
-                        return true;
-                    }
-
                     if (isPanZoomMode) {
                         // panning the streamView
                         panZoomHandler.handleTouchEvent(event);
@@ -4220,7 +4288,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void onBackPressed() {
-        if (closeKeyboardLayoutEditor()) {
+        if (closeControlEditor()) {
             return;
         }
         if(prefConfig.enableBackMenu){
@@ -4260,6 +4328,10 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                     MoonBridge.LI_ROT_UNKNOWN);
         }
 
+        if (onScreenControls != null) {
+            onScreenControls.releaseAll();
+        }
+
         panZoomHandler.beginZoomedView(key);
         toggleZoomMode();
         updateZoomKeys();
@@ -4280,8 +4352,8 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
     }
 
     private void updateZoomKeys() {
-        if (keyBoardController != null) {
-            keyBoardController.updateZoomKeys();
+        if (onScreenControls != null) {
+            onScreenControls.updateZoomKeys();
         }
     }
 
@@ -4460,6 +4532,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
                 touchContextMap[i] = new TrackpadContext(conn, i);
             }
         }
+        updateTrackpadSpeed();
 
         // Always exit zoom mode if mouse mode has changed
         isPanZoomMode = false;
@@ -4494,13 +4567,74 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         }
     }
 
-    //切换触控灵敏度开关
-    public void switchTouchSensitivity(){
-        prefConfig.enableTouchSensitivity = !prefConfig.enableTouchSensitivity;
+    /** @return how much further fingers move in multi touch mode, in percent */
+    public int getSwipeSpeed() {
+        return prefConfig.enableTouchSensitivity ? prefConfig.touchSensitivityX : 100;
     }
 
-    public boolean isTouchSensitivityEnabled() {
-        return prefConfig.enableTouchSensitivity;
+    public void setSwipeSpeed(int percent) {
+        prefConfig.touchSensitivityY = scaleAlong(prefConfig.touchSensitivityY, prefConfig.touchSensitivityX, percent);
+        prefConfig.touchSensitivityX = percent;
+        prefConfig.enableTouchSensitivity = percent != 100;
+    }
+
+    /** @return whether the swipe speed is only used on the right half of the screen */
+    public boolean isSwipeSpeedOnlyRight() {
+        return !prefConfig.touchSensitivityGlobal;
+    }
+
+    public void toggleSwipeSpeedOnlyRight() {
+        prefConfig.touchSensitivityGlobal = !prefConfig.touchSensitivityGlobal;
+        saveTouchSpeed();
+    }
+
+    /** @return how fast the trackpad moves the mouse, in percent */
+    public int getTrackpadSpeed() {
+        return prefConfig.touchPadSensitivity;
+    }
+
+    public void setTrackpadSpeed(int percent) {
+        prefConfig.touchPadYSensitity = scaleAlong(prefConfig.touchPadYSensitity, prefConfig.touchPadSensitivity, percent);
+        prefConfig.touchPadSensitivity = percent;
+        updateTrackpadSpeed();
+    }
+
+    // Keeps a difference between both directions that was chosen in the settings
+    private static int scaleAlong(int value, int oldOther, int newOther) {
+        return value == oldOther ? newOther : Math.max(1, Math.round(value * newOther / (float) Math.max(1, oldOther)));
+    }
+
+    private void updateTrackpadSpeed() {
+        for (TouchContext touchContext : touchContextMap) {
+            if (touchContext instanceof TrackpadContext) {
+                ((TrackpadContext) touchContext).setSensitivity(prefConfig.touchPadSensitivity, prefConfig.touchPadYSensitity);
+            }
+        }
+    }
+
+    /** Keeps the speed of swipes and of the trackpad for the next stream. */
+    public void saveTouchSpeed() {
+        ProfilesManager.getInstance().getOverlayingSharedPreferences(this).edit()
+                .putBoolean("checkbox_enable_touch_sensitivity", prefConfig.enableTouchSensitivity)
+                .putBoolean("checkbox_enable_global_touch_sensitivity", prefConfig.touchSensitivityGlobal)
+                .putInt("seekbar_touch_sensitivity_opacity_x", prefConfig.touchSensitivityX)
+                .putInt("seekbar_touch_sensitivity_opacity_y", prefConfig.touchSensitivityY)
+                .putInt("seekbar_touchpad_sensitivity_opacity", prefConfig.touchPadSensitivity)
+                .putInt("seekbar_touchpad_sensitivity_y_opacity", prefConfig.touchPadYSensitity)
+                .apply();
+    }
+
+    /** @return whether a mouse or touchpad is connected to this device */
+    public boolean hasMouse() {
+        for (int id : InputDevice.getDeviceIds()) {
+            InputDevice device = InputDevice.getDevice(id);
+            // Some phones have a touchscreen that is also listed as a mouse
+            if (device != null && !device.isVirtual() && !device.supportsSource(InputDevice.SOURCE_TOUCHSCREEN)
+                    && (device.supportsSource(InputDevice.SOURCE_MOUSE) || device.supportsSource(InputDevice.SOURCE_TOUCHPAD))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public void disconnect() {
@@ -4535,7 +4669,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     @Override
     public void showGameMenu(GameInputDevice device) {
-        if (closeKeyboardLayoutEditor()) {
+        if (closeControlEditor()) {
             return;
         }
         if(isOnExternalDisplay()) {

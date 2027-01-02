@@ -2,21 +2,19 @@ package com.limelight;
 
 import android.app.Activity;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.os.Handler;
-import android.text.TextUtils;
 import android.view.ViewGroup;
-import android.widget.Toast;
 
 import com.limelight.binding.input.GameInputDevice;
-import com.limelight.binding.input.KeyboardTranslator;
-import com.limelight.preferences.PreferenceConfiguration;
+import com.limelight.binding.input.controls.Binding;
+import com.limelight.binding.input.controls.BindingPicker;
+import com.limelight.binding.input.controls.Control;
+import com.limelight.binding.input.controls.LayoutChooser;
+import com.limelight.binding.input.controls.MenuKeys;
 import com.limelight.ui.SideMenu;
-import com.limelight.utils.KeyConfigHelper;
-import com.limelight.utils.KeyMapper;
+import com.limelight.ui.TextInput;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -25,23 +23,29 @@ import java.util.List;
  * Shown on back action in game activity.
  */
 public class GameMenu implements Game.GameMenuCallbacks {
-
-    public static final long KEY_UP_DELAY = 25;
     private static final long TEST_GAME_FOCUS_DELAY = 10;
-    private static final int MAX_BUTTON_LENGTH = 18;
 
-    public static final String PREF_NAME = "specialPrefs"; // SharedPreferences的名称
+    // Indices of R.array.mouse_mode_names
+    private static final int MULTI_TOUCH = 0;
+    private static final int ABSOLUTE_TOUCH = 1;
+    private static final int ABSOLUTE_TOUCH_SWAPPED = 5;
+    private static final int TRACKPAD_DOUBLE_TAP = 2;
+    private static final int TRACKPAD_LONG_PRESS = 3;
+    private static final int TOUCH_DISABLED = 4;
 
-    public static final String KEY_NAME = "special_key"; // 要保存的键名称
+    private static final int MIN_SPEED = 10;
+    private static final int MAX_SPEED = 300;
+    private static final int SPEED_STEP = 10;
+
+    // The menu opens again on the page that was used last
+    private static int lastPage;
 
     public static class MenuOption {
         private final String label;
-        private final boolean withGameFocus;
         private final Runnable runnable;
 
         public MenuOption(String label, boolean withGameFocus, Runnable runnable) {
             this.label = label;
-            this.withGameFocus = withGameFocus;
             this.runnable = runnable;
         }
 
@@ -54,6 +58,7 @@ public class GameMenu implements Game.GameMenuCallbacks {
     private final Context dialogScreenContext;
 
     private SideMenu currentMenu;
+    private boolean editingKeys;
 
     public GameMenu(Game game, Context dialogScreenContext) {
         this.game = game;
@@ -61,17 +66,11 @@ public class GameMenu implements Game.GameMenuCallbacks {
     }
 
     public GameMenu(Game game) {
-        this.game = game;
-        this.dialogScreenContext = game;
+        this(game, game);
     }
 
     private String getString(int id) {
         return game.getResources().getString(id);
-    }
-
-
-    private void sendKeys(short[] keys) {
-        game.sendKeys(keys);
     }
 
     private void runWithGameFocus(Runnable runnable) {
@@ -105,18 +104,18 @@ public class GameMenu implements Game.GameMenuCallbacks {
         }
 
         SideMenu menu = new SideMenu((Activity) dialogScreenContext, game.getAppName(), game.getPcName());
-        addStreamPage(menu);
-        addControlsPage(menu, device);
-        addMousePage(menu);
-        addKeysPage(menu);
-        addPcPage(menu);
+        editingKeys = false;
+        menu.addPage(R.drawable.ic_side_menu_stream, R.string.side_menu_stream, page -> addStreamPage(menu, page));
+        menu.addPage(R.drawable.ic_side_menu_controls, R.string.side_menu_controls, page -> addControlsPage(menu, page, device));
+        menu.addPage(R.drawable.ic_side_menu_mouse, R.string.side_menu_touch, this::addTouchPage);
+        menu.addPage(R.drawable.ic_side_menu_keys, R.string.side_menu_keys, page -> addKeysPage(menu, page));
+        menu.addPage(R.drawable.ic_side_menu_pc, R.string.side_menu_pc, page -> addPcPage(menu, page));
+        menu.setOnDismissListener(dialog -> lastPage = menu.getCurrentPage());
         currentMenu = menu;
-        menu.show();
+        menu.show(lastPage);
     }
 
-    private void addStreamPage(SideMenu menu) {
-        SideMenu.Page page = menu.addPage(R.drawable.ic_side_menu_stream, R.string.side_menu_stream);
-
+    private void addStreamPage(SideMenu menu, SideMenu.Page page) {
         page.addAction(R.drawable.ic_side_menu_disconnect, getString(R.string.game_menu_disconnect),
                 getString(R.string.side_menu_disconnect_summary), () -> menu.close(game::disconnect));
         page.addAction(R.drawable.ic_side_menu_quit, getString(R.string.game_menu_quit_session),
@@ -132,18 +131,22 @@ public class GameMenu implements Game.GameMenuCallbacks {
                 game::isPerformanceOverlayEnabled, game::toggleHUD);
     }
 
-    private void addControlsPage(SideMenu menu, GameInputDevice device) {
-        SideMenu.Page page = menu.addPage(R.drawable.ic_side_menu_controls, R.string.side_menu_controls);
-
+    private void addControlsPage(SideMenu menu, SideMenu.Page page, GameInputDevice device) {
+        page.addSwitch(R.drawable.ic_control_gamepad, getString(R.string.side_menu_on_screen_controls),
+                getString(R.string.side_menu_on_screen_controls_summary),
+                game::areOnScreenControlsShown, game::toggleOnScreenControls);
         if (isOnGameScreen()) {
             page.addAction(R.drawable.ic_side_menu_edit, getString(R.string.game_menu_edit_layout),
-                    getString(R.string.side_menu_edit_layout_summary), onStream(menu, game::editKeyboardLayout));
+                    getString(R.string.side_menu_edit_layout_summary), onStream(menu, game::editOnScreenControls));
         }
-        page.addSwitch(R.drawable.ic_side_menu_special_keys, getString(R.string.side_menu_special_keys), null,
-                game::isKeyboardControllerVisible, game::toggleKeyboardController);
+        if (game.getControlLayouts().canChoose()) {
+            page.addAction(R.drawable.ic_side_menu_layout, getString(R.string.side_menu_layout), game.getControlLayouts().getActiveName(),
+                    () -> LayoutChooser.show(dialogScreenContext, game.getControlLayouts(), () -> {
+                        game.onControlLayoutChosen();
+                        page.refresh();
+                    }));
+        }
         if (!game.isOnExternalDisplay()) {
-            page.addSwitch(R.drawable.ic_side_menu_controls, getString(R.string.side_menu_controller), null,
-                    game::isVirtualControllerVisible, game::toggleVirtualController);
             page.addSwitch(R.drawable.ic_side_menu_keyboard, getString(R.string.side_menu_full_keyboard), null,
                     game::isKeyboardLayoutVisible, game::toggleFullKeyboard);
         } else {
@@ -162,154 +165,216 @@ public class GameMenu implements Game.GameMenuCallbacks {
         }
     }
 
-    private void addMousePage(SideMenu menu) {
-        SideMenu.Page page = menu.addPage(R.drawable.ic_side_menu_mouse, R.string.side_menu_mouse);
+    // ---- Touch and mouse
 
+    private void addTouchPage(SideMenu.Page page) {
         if (game.allowChangeMouseMode) {
-            String[] names = game.getResources().getStringArray(R.array.mouse_mode_names);
-            for (int mode : game.getMouseModes()) {
-                page.addOption(names[mode], () -> game.getMouseMode() == mode, () -> game.setMouseMode(mode));
-            }
+            page.addTitle(getString(R.string.touch_title));
+            addTouchMode(page, R.drawable.ic_side_menu_touch_multi, R.string.mouse_mode_multi_touch,
+                    R.string.touch_multi_summary, MULTI_TOUCH);
+            addTouchMode(page, R.drawable.ic_side_menu_touch_absolute, R.string.mouse_mode_absolute_touch,
+                    R.string.touch_absolute_summary, ABSOLUTE_TOUCH, ABSOLUTE_TOUCH_SWAPPED);
+            addTouchMode(page, R.drawable.ic_side_menu_touch_trackpad, R.string.touch_trackpad,
+                    R.string.touch_trackpad_summary, TRACKPAD_DOUBLE_TAP, TRACKPAD_LONG_PRESS);
+            addTouchMode(page, R.drawable.ic_side_menu_touch_off, R.string.touch_off,
+                    R.string.touch_off_summary, TOUCH_DISABLED);
+            addTouchModeSettings(page);
         }
-        page.addSwitch(R.drawable.ic_side_menu_sensitivity, getString(R.string.side_menu_touch_sensitivity),
-                getString(R.string.side_menu_touch_sensitivity_summary),
-                game::isTouchSensitivityEnabled, game::switchTouchSensitivity);
-        page.addSwitch(R.drawable.ic_side_menu_cursor, getString(R.string.side_menu_local_cursor),
-                getString(R.string.side_menu_local_cursor_summary),
-                game::isMouseLocalCursorVisible, game::toggleMouseLocalCursor);
+        page.addTitle(getString(R.string.side_menu_mouse));
+        if (game.hasMouse()) {
+            page.addSwitch(R.drawable.ic_side_menu_cursor, getString(R.string.side_menu_local_cursor),
+                    getString(R.string.side_menu_local_cursor_summary),
+                    game::isMouseLocalCursorVisible, game::toggleMouseLocalCursor);
+        } else {
+            page.addDisabled(R.drawable.ic_side_menu_cursor, getString(R.string.side_menu_local_cursor),
+                    getString(R.string.side_menu_local_cursor_no_mouse));
+        }
     }
 
-    private void addKeysPage(SideMenu menu) {
-        SideMenu.Page page = menu.addPage(R.drawable.ic_side_menu_keys, R.string.side_menu_keys);
-
-        List<MenuOption> customKeys = getCustomKeys();
-        if (!customKeys.isEmpty()) {
-            ViewGroup area = page.addButtonArea();
-            for (MenuOption key : customKeys) {
-                page.addButton(area, key.label, key.withGameFocus ? onStream(menu, key.runnable) : () -> menu.close(key.runnable));
-            }
+    /** @param variants the mouse modes that only differ in a detail, which is a setting of its own here */
+    private void addTouchMode(SideMenu.Page page, int icon, int name, int summary, Integer... variants) {
+        List<Integer> modes = Arrays.asList(variants);
+        if (!game.getMouseModes().contains(modes.get(0))) {
+            return;
         }
+        page.addOption(icon, getString(name), getString(summary), () -> modes.contains(game.getMouseMode()), () -> {
+            if (!modes.contains(game.getMouseMode())) {
+                game.setMouseMode(modes.get(0));
+                // Every mode has other settings
+                page.refresh();
+            }
+        });
+    }
 
-        if (!PreferenceConfiguration.readPreferences(game).disableDefaultExtraKeys) {
-            ViewGroup area = page.addButtonArea();
-            for (MenuOption key : getDefaultKeys()) {
-                // Some have an explanation, like "Win + G (Xbox Game Bar)"
-                int split = key.label.indexOf(" (");
-                if (split < 0 || key.label.length() <= MAX_BUTTON_LENGTH) {
-                    page.addButton(area, key.label, () -> menu.close(key.runnable));
-                } else {
-                    page.addAction(R.drawable.ic_side_menu_keys, key.label.substring(0, split),
-                            key.label.substring(split + 2).replace(")", ""), () -> menu.close(key.runnable));
+    private void addTouchModeSettings(SideMenu.Page page) {
+        switch (game.getMouseMode()) {
+            case MULTI_TOUCH:
+                page.addTitle(getString(R.string.mouse_mode_multi_touch));
+                page.addSlider(getString(R.string.touch_swipe_speed), getString(R.string.touch_swipe_speed_summary),
+                        MIN_SPEED, MAX_SPEED, SPEED_STEP, game::getSwipeSpeed, GameMenu::toPercent, game::setSwipeSpeed, () -> {
+                            game.saveTouchSpeed();
+                            page.refresh();
+                        });
+                if (game.getSwipeSpeed() != 100) {
+                    page.addSwitch(0, getString(R.string.touch_only_right), getString(R.string.touch_only_right_summary),
+                            game::isSwipeSpeedOnlyRight, game::toggleSwipeSpeedOnlyRight);
                 }
-            }
+                break;
+            case ABSOLUTE_TOUCH:
+            case ABSOLUTE_TOUCH_SWAPPED:
+                page.addTitle(getString(R.string.mouse_mode_absolute_touch));
+                page.addSwitch(0, getString(R.string.touch_swap_clicks), getString(R.string.touch_swap_clicks_summary),
+                        () -> game.getMouseMode() == ABSOLUTE_TOUCH_SWAPPED,
+                        () -> game.setMouseMode(game.getMouseMode() == ABSOLUTE_TOUCH ? ABSOLUTE_TOUCH_SWAPPED : ABSOLUTE_TOUCH));
+                break;
+            case TRACKPAD_DOUBLE_TAP:
+            case TRACKPAD_LONG_PRESS:
+                page.addTitle(getString(R.string.touch_trackpad));
+                page.addSlider(getString(R.string.touch_trackpad_speed), null,
+                        MIN_SPEED, MAX_SPEED, SPEED_STEP, game::getTrackpadSpeed, GameMenu::toPercent, game::setTrackpadSpeed, game::saveTouchSpeed);
+                page.addTitle(getString(R.string.touch_drag));
+                ViewGroup area = page.addButtonArea();
+                page.addChip(area, getString(R.string.touch_drag_double_tap), () -> game.getMouseMode() == TRACKPAD_DOUBLE_TAP,
+                        () -> game.setMouseMode(TRACKPAD_DOUBLE_TAP));
+                page.addChip(area, getString(R.string.touch_drag_long_press), () -> game.getMouseMode() == TRACKPAD_LONG_PRESS,
+                        () -> game.setMouseMode(TRACKPAD_LONG_PRESS));
+                break;
         }
     }
 
-    private List<MenuOption> getDefaultKeys() {
-        List<MenuOption> options = new ArrayList<>();
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_esc),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_ESCAPE})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_f11),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_F11})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_alt_f4),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_F4})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_alt_enter),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_RETURN})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_v),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_V})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_win),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_d),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_D})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_g),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_G})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_alt_tab),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_TAB})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_shift_tab),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_TAB})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_win_shift_left),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_LEFT})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_alt_shift_f1),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL,KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_F1})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_ctrl_alt_shift_f12),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL,KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_F12})));
-
-        options.add(new MenuOption(getString(R.string.game_menu_send_keys_alt_b),
-                () -> sendKeys(new short[]{KeyboardTranslator.VK_LWIN, KeyboardTranslator.VK_LMENU, KeyboardTranslator.VK_B})));
-        return options;
+    private static String toPercent(int value) {
+        return value + "%";
     }
 
-    private List<MenuOption> getCustomKeys() {
-        List<MenuOption> options = new ArrayList<>();
-        SharedPreferences preferences = game.getSharedPreferences(PREF_NAME, Activity.MODE_PRIVATE);
-        String value = preferences.getString(KEY_NAME,"");
+    // ---- Keys
 
-        if(!TextUtils.isEmpty(value)){
-            try {
-                KeyConfigHelper.ShortcutFile shortcutFile = KeyConfigHelper.parseShortcutFile(value);
-                if (shortcutFile != null && shortcutFile.data != null && !shortcutFile.data.isEmpty()) {
-                    List<KeyConfigHelper.Shortcut> data = shortcutFile.data;
-                    for (int idx = 0; idx < data.size(); idx++) {
-                        KeyConfigHelper.Shortcut sc = data.get(idx);
-                        if (KeyConfigHelper.ACTION_TOGGLE_ZOOM.equals(sc.action)) {
-                            // Same ID as the on-screen key, so that both use the same view
-                            String id = (sc.id == null || sc.id.isEmpty()) ? Integer.toString(idx) : sc.id;
-                            options.add(new MenuOption(sc.name, true, () -> game.onZoomKeyTapped("custom_" + id)));
-                            continue;
-                        }
+    private void addKeysPage(SideMenu menu, SideMenu.Page page) {
+        List<MenuKeys.Key> keys = MenuKeys.load(game);
+        if (editingKeys) {
+            addKeyEditor(page, keys);
+            return;
+        }
 
-                        List<String> keys = sc.keys;
-                        short[] keyCodes = new short[keys.size()];
-
-                        for (int i = 0; i < keys.size(); i++) {
-                            String code = keys.get(i);
-                            int keycode;
-
-                            if (code.startsWith("0x")) {               // literal hex value
-                                keycode = Integer.parseInt(code.substring(2), 16);
-                            } else if (code.startsWith("VK_")) {       // symbolic constant in KeyMapper
-                                Field field = KeyMapper.class.getDeclaredField(code);
-                                keycode = field.getInt(null);
-                            } else {                                   // unsupported
-                                throw new IllegalArgumentException("Unknown key code: " + code);
-                            }
-                            keyCodes[i] = (short) keycode;
-                        }
-
-                        // Whatever MenuOption looks like in your project
-                        MenuOption option = new MenuOption(sc.name, () -> sendKeys(keyCodes));
-                        options.add(option);
-                    }
-                }
-            } catch (Exception e) {
-                e.printStackTrace();
-                Toast.makeText(game,getString(R.string.wrong_import_format),Toast.LENGTH_SHORT).show();
+        ViewGroup area = null;
+        for (MenuKeys.Key key : keys) {
+            Runnable press = () -> pressKey(menu, key);
+            if (key.note.isEmpty()) {
+                area = area == null ? page.addButtonArea() : area;
+                page.addButton(area, key.getName(game), press);
+            } else {
+                page.addAction(R.drawable.ic_side_menu_keys, key.getName(game), key.note, press);
+                area = null;
             }
         }
-        return options;
+        if (keys.isEmpty()) {
+            page.addText(getString(R.string.menu_keys_empty));
+        }
+        page.addAction(R.drawable.ic_side_menu_edit, getString(R.string.menu_keys_edit), getString(R.string.menu_keys_edit_summary), () -> {
+            editingKeys = true;
+            page.refresh();
+        });
     }
 
-    private void addPcPage(SideMenu menu) {
-        SideMenu.Page page = menu.addPage(R.drawable.ic_side_menu_pc, R.string.side_menu_pc);
+    private void pressKey(SideMenu menu, MenuKeys.Key key) {
+        if (key.bindings.contains(Binding.APP_ZOOM)) {
+            onStream(menu, () -> game.onZoomKeyTapped(key.id)).run();
+        } else if (key.bindings.get(0).group.section == Binding.Section.EXTRA) {
+            onStream(menu, () -> game.sendKeys(key.bindings)).run();
+        } else {
+            menu.close(() -> game.sendKeys(key.bindings));
+        }
+    }
 
+    private void addKeyEditor(SideMenu.Page page, List<MenuKeys.Key> keys) {
+        page.addAction(R.drawable.ic_side_menu_check, getString(R.string.layout_editor_done), null, () -> {
+            editingKeys = false;
+            page.refresh();
+        });
+        page.addAction(R.drawable.ic_side_menu_add, getString(R.string.menu_keys_add), null, () ->
+                chooseKeys(MenuKeys.Key.create("", Arrays.asList()), added -> {
+                    keys.add(0, added);
+                    saveKeys(page, keys);
+                }));
+        page.addTitle(getString(R.string.menu_keys_tap_to_change));
+        for (int i = 0; i < keys.size(); i++) {
+            int index = i;
+            MenuKeys.Key key = keys.get(i);
+            String keyNames = Control.describe(game, key.bindings);
+            String summary = key.label.isEmpty() ? key.note : keyNames;
+            page.addEditable(0, key.getName(game), summary, () -> showKeyOptions(page, keys, index),
+                    R.drawable.ic_side_menu_delete, R.string.layout_editor_remove, () -> {
+                        keys.remove(index);
+                        saveKeys(page, keys);
+                    });
+        }
+        page.addAction(R.drawable.ic_editor_undo, getString(R.string.menu_keys_reset), getString(R.string.menu_keys_reset_summary), () -> {
+            MenuKeys.reset(game);
+            page.refresh();
+        });
+    }
+
+    private void saveKeys(SideMenu.Page page, List<MenuKeys.Key> keys) {
+        MenuKeys.save(game, keys);
+        page.refresh();
+    }
+
+    private interface OnKey {
+        void onKey(MenuKeys.Key key);
+    }
+
+    private void chooseKeys(MenuKeys.Key key, OnKey onKey) {
+        BindingPicker.choose((Activity) dialogScreenContext, getString(R.string.menu_keys_pressed), key.bindings, false, bindings -> {
+            if (!bindings.isEmpty()) {
+                onKey.onKey(key.with(key.label, bindings));
+            }
+        });
+    }
+
+    /** Changes a single key, in a menu on top of this one. */
+    private void showKeyOptions(SideMenu.Page page, List<MenuKeys.Key> keys, int index) {
+        SideMenu options = new SideMenu((Activity) dialogScreenContext, keys.get(index).getName(game), null);
+        options.addPage(R.drawable.ic_side_menu_keys, R.string.side_menu_keys, optionPage -> {
+            MenuKeys.Key key = keys.get(index);
+            OnKey onChanged = changed -> {
+                keys.set(index, changed);
+                saveKeys(page, keys);
+                options.setTitle(changed.getName(game));
+                optionPage.refresh();
+            };
+            optionPage.addAction(R.drawable.ic_side_menu_keys, getString(R.string.menu_keys_pressed), Control.describe(game, key.bindings),
+                    () -> chooseKeys(key, onChanged));
+            optionPage.addAction(R.drawable.ic_side_menu_edit, getString(R.string.menu_keys_name),
+                    key.label.isEmpty() ? getString(R.string.menu_keys_no_name) : key.label,
+                    () -> TextInput.show(dialogScreenContext, getString(R.string.menu_keys_name), key.label, Control.describe(game, key.bindings),
+                            text -> onChanged.onKey(key.with(text, key.bindings))));
+            if (index > 0) {
+                optionPage.addAction(R.drawable.ic_side_menu_up, getString(R.string.menu_keys_up), null, () -> {
+                    keys.add(index - 1, keys.remove(index));
+                    saveKeys(page, keys);
+                    options.close(null);
+                });
+            }
+            if (index < keys.size() - 1) {
+                optionPage.addAction(R.drawable.ic_side_menu_down, getString(R.string.menu_keys_down), null, () -> {
+                    keys.add(index + 1, keys.remove(index));
+                    saveKeys(page, keys);
+                    options.close(null);
+                });
+            }
+        });
+        options.setButton(getString(R.string.layout_editor_done), () -> options.close(null));
+        options.show(0);
+    }
+
+    // ---- PC
+
+    private void addPcPage(SideMenu menu, SideMenu.Page page) {
         page.addAction(R.drawable.ic_side_menu_upload, getString(R.string.game_menu_upload_clipboard),
                 getString(R.string.side_menu_upload_clipboard_summary), onStream(menu, () -> game.sendClipboard(true)));
         page.addAction(R.drawable.ic_side_menu_download, getString(R.string.game_menu_fetch_clipboard),
                 getString(R.string.side_menu_fetch_clipboard_summary), onStream(menu, () -> game.getClipboard(0)));
         page.addAction(R.drawable.ic_side_menu_tasks, getString(R.string.game_menu_task_manager), null,
-                onStream(menu, () -> sendKeys(new short[]{KeyboardTranslator.VK_LCONTROL, KeyboardTranslator.VK_LSHIFT, KeyboardTranslator.VK_ESCAPE})));
+                onStream(menu, () -> game.sendKeys(Arrays.asList(Binding.KEY_CTRL, Binding.KEY_SHIFT, Binding.KEY_ESC))));
 
         page.addTitle(getString(R.string.game_menu_server_cmd));
         List<String> commands = game.getServerCmds();

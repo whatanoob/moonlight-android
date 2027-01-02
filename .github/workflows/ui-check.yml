@@ -73,5 +73,5 @@ jobs:
         run: >
           ./gradlew --no-daemon testNonRoot_gameDebugUnitTest
           --tests "com.limelight.utils.PanZoomHandlerTest"
-          --tests "com.limelight.binding.input.virtual_controller.keyboard.*"
+          --tests "com.limelight.binding.input.controls.*"
           --tests "com.limelight.preferences.SettingsBackupTest"

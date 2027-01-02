@@ -6,9 +6,8 @@ import android.content.SharedPreferences;
 import androidx.preference.PreferenceManager;
 import androidx.test.core.app.ApplicationProvider;
 
-import com.limelight.GameMenu;
 import com.limelight.TestLogSuppressor;
-import com.limelight.binding.input.virtual_controller.keyboard.LayoutProfiles;
+import com.limelight.binding.input.controls.LayoutProfiles;
 
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -59,7 +58,7 @@ public class SettingsBackupTest {
                 .commit();
         context.getSharedPreferences("OSC_3", Context.MODE_PRIVATE).edit().putString("6", "{\"v\":2}").commit();
         context.getSharedPreferences("OSC_Keyboard", Context.MODE_PRIVATE).edit().putString("key_29", "{\"LEFT\":1}").commit();
-        context.getSharedPreferences(GameMenu.PREF_NAME, Context.MODE_PRIVATE).edit().putString(GameMenu.KEY_NAME, "[]").commit();
+        context.getSharedPreferences("specialPrefs", Context.MODE_PRIVATE).edit().putString("special_key", "[]").commit();
         File profiles = new File(context.getFilesDir(), "profiles/profiles.json");
         profiles.getParentFile().mkdirs();
         try (FileOutputStream out = new FileOutputStream(profiles)) {
@@ -78,7 +77,7 @@ public class SettingsBackupTest {
         group.edit().clear().commit();
         context.getSharedPreferences("OSC_3", Context.MODE_PRIVATE).edit().clear().commit();
         context.getSharedPreferences("OSC_Keyboard", Context.MODE_PRIVATE).edit().clear().commit();
-        context.getSharedPreferences(GameMenu.PREF_NAME, Context.MODE_PRIVATE).edit().clear().commit();
+        context.getSharedPreferences("specialPrefs", Context.MODE_PRIVATE).edit().clear().commit();
         profiles.delete();
         context.getSharedPreferences("SomeFutureFeature", Context.MODE_PRIVATE).edit().clear().commit();
         context.getSharedPreferences("GlPreferences", Context.MODE_PRIVATE).edit().putString("gl", "other device").commit();
@@ -97,7 +96,7 @@ public class SettingsBackupTest {
         assertFalse(defaults.contains("junk"));
         assertEquals("{\"v\":2}", context.getSharedPreferences("OSC_3", Context.MODE_PRIVATE).getString("6", null));
         assertEquals("{\"LEFT\":1}", context.getSharedPreferences("OSC_Keyboard", Context.MODE_PRIVATE).getString("key_29", null));
-        assertEquals("[]", context.getSharedPreferences(GameMenu.PREF_NAME, Context.MODE_PRIVATE).getString(GameMenu.KEY_NAME, null));
+        assertEquals("[]", context.getSharedPreferences("specialPrefs", Context.MODE_PRIVATE).getString("special_key", null));
         assertEquals("{\"profiles\":[]}", new String(Files.readAllBytes(profiles.toPath()), StandardCharsets.UTF_8));
         assertNull(context.getSharedPreferences("SomeFutureFeature", Context.MODE_PRIVATE).getString("x", null));
         assertEquals("other device", context.getSharedPreferences("GlPreferences", Context.MODE_PRIVATE).getString("gl", null));

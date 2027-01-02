@@ -8,7 +8,8 @@ import android.util.Base64;
 import com.limelight.BuildConfig;
 import com.limelight.LimeLog;
 import com.limelight.R;
-import com.limelight.binding.input.virtual_controller.keyboard.LayoutProfiles;
+import com.limelight.binding.input.controls.LayoutProfiles;
+import com.limelight.binding.input.controls.MenuKeys;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -75,8 +76,16 @@ public final class SettingsBackup {
             // Gamepad / keyboard overlay layouts
             "OSC", "OSC_2", "OSC_3", "OSC_4", "OSC_5",
             "OSC_Keyboard", "OSC_Keyboard_2", "OSC_Keyboard_3", "OSC_Keyboard_4", "OSC_Keyboard_5",
-            // Special keys, hidden apps
-            "specialPrefs", "HiddenApps"));
+            // Keys in the menu, hidden apps. Older versions kept the keys in specialPrefs.
+            MenuKeys.PREFERENCES, "specialPrefs", "HiddenApps"));
+
+    /**
+     * Settings that are not in the settings screen anymore. They are still imported, because they
+     * are needed to convert the on-screen controls of an older version.
+     */
+    private static final List<String> OLD_SETTINGS = Arrays.asList(
+            "checkbox_show_onscreen_controls", "checkbox_enable_keyboard", "checkbox_enable_keyboard_square",
+            "checkbox_enable_analog_stick_new", "checkbox_only_show_L3R3", "checkbox_enable_clear_default_special_button");
 
     /** Top level sections of a backup file this version understands. */
     private static final Set<String> KNOWN_SECTIONS = new HashSet<>(Arrays.asList(
@@ -187,7 +196,11 @@ public final class SettingsBackup {
      * in a backup (settings of a newer version, internal state...) is reported and skipped.
      */
     static Map<String, String> supportedSettings(Context context) {
-        return declaredSettings(context);
+        Map<String, String> settings = declaredSettings(context);
+        for (String setting : OLD_SETTINGS) {
+            settings.put(setting, T_BOOLEAN);
+        }
+        return settings;
     }
 
     // ------------------------------------------------------------------------------------

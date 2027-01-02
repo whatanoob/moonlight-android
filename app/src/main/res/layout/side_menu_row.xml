@@ -58,15 +58,11 @@
         app:switchMinWidth="48dp"
         app:track="@drawable/side_menu_switch_track" />
 
-    <RadioButton
-        android:id="@+id/sideMenuRowRadio"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+    <ImageView
+        android:id="@+id/sideMenuRowEnd"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
         android:layout_marginStart="12dp"
-        android:background="@null"
-        android:buttonTint="@color/overlay_accent"
-        android:clickable="false"
-        android:focusable="false"
-        android:minWidth="0dp"
-        android:minHeight="0dp" />
+        android:importantForAccessibility="no"
+        android:tint="@color/side_menu_icon" />
 </LinearLayout>

@@ -235,21 +235,9 @@
     <string name="title_checkbox_mouse_nav_buttons">Bật nút chuột quay lại và tiến</string>
     <string name="summary_checkbox_mouse_nav_buttons">Bật tùy chọn này có thể làm hỏng việc nhấp chuột phải trên một số thiết bị bị lỗi</string>
 
-    <string name="category_on_screen_controls_settings">Cài đặt điều khiển trên màn hình</string>
     <string name="title_checkbox_show_onscreen_controls">Hiển thị điều khiển trên màn hình</string>
-    <string name="summary_checkbox_show_onscreen_controls">Hiển thị lớp phủ bộ điều khiển ảo trên màn hình cảm ứng</string>
-    <string name="title_hide_osc_when_has_gamepad">Ẩn OSC khi sử dụng Bộ điều khiển</string>
-    <string name="summary_hide_osc_when_has_gamepad">Ẩn gamepad ảo khi gamepad vật lý được kết nối</string>
-    <string name="title_checkbox_vibrate_osc">Bật rung</string>
     <string name="summary_checkbox_vibrate_osc">Rung thiết bị của bạn để mô phỏng rung cho các điều khiển trên màn hình</string>
-    <string name="title_only_l3r3">Chỉ hiển thị L3 và R3</string>
-    <string name="summary_only_l3r3">Ẩn tất cả các nút ảo ngoại trừ L3 và R3</string>
-    <string name="title_show_guide_button">Hiển thị nút hướng dẫn</string>
-    <string name="summary_show_guide_button">Hiển thị nút hướng dẫn trên màn hình</string>
-    <string name="title_reset_osc">Xóa bố cục điều khiển trên màn hình đã lưu</string>
-    <string name="summary_reset_osc">Đặt lại tất cả các điều khiển trên màn hình về kích thước và vị trí mặc định của chúng</string>
     <string name="dialog_title_reset_osc">Đặt lại bố cục</string>
-    <string name="dialog_text_reset_osc">Bạn có chắc chắn muốn xóa bố cục điều khiển trên màn hình đã lưu của mình không?</string>
     <string name="toast_reset_osc_success">Điều khiển trên màn hình đã được đặt lại về mặc định</string>
     <string name="title_osc_opacity">Thay đổi độ mờ của điều khiển trên màn hình</string>
     <string name="summary_osc_opacity">Làm cho các điều khiển trên màn hình trong suốt hơn/ít hơn</string>
@@ -297,8 +285,6 @@
     <string name="summary_troubleshooting">Xem các mẹo để chẩn đoán và khắc phục các sự cố phát trực tuyến phổ biến</string>
     <string name="title_privacy_policy">Chính sách quyền riêng tư</string>
     <string name="summary_privacy_policy">Xem chính sách quyền riêng tư của Artemis</string>
-    <string name="title_special_key_help">Trợ giúp phím đặc biệt</string>
-    <string name="summary_special_key_help">Hướng dẫn về cách thiết lập các phím đặc biệt tùy chỉnh</string>
 
     <!-- Toasts -->
     <string name="toast_controller_type_changed">Loại gamepad có thể đã thay đổi do mô phỏng cảm biến chuyển động</string>
@@ -350,21 +336,7 @@
     <string name="game_menu_toggle_mouse_off">Tắt mô phỏng chuột bằng bộ điều khiển</string>
     <string name="game_menu_disconnect">Ngắt kết nối</string>
     <string name="game_menu_task_manager">Mở Trình quản lý tác vụ</string>
-    <string name="game_menu_send_keys_esc">ESC</string>
-    <string name="game_menu_send_keys_f11">F11</string>
-    <string name="game_menu_send_keys_alt_f4">Alt + F4</string>
-    <string name="game_menu_send_keys_ctrl_v">Ctrl + V</string>
-    <string name="game_menu_send_keys_win">Win (Meta)</string>
-    <string name="game_menu_send_keys_win_d">Win + D</string>
-    <string name="game_menu_send_keys_alt_b">ALT + B</string>
-    <string name="game_menu_send_keys_win_g">Win + G (Xbox Game Bar)</string>
-    <string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
-    <string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
-    <string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-    <string name="game_menu_send_keys_win_shift_left">Win + shift + left (Di chuyển ứng dụng giữa các Màn hình)</string>
     <string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl+Alt+Shift+Q (PC Thoát Phát trực tuyến)</string>
-    <string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl+Alt+Shift+F1 (Chuyển Màn hình)</string>
-    <string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl+Alt+Shift+F12 (Chuyển Màn hình)</string>
 
     <string name="title_analog_scrolling">Sử dụng cần analog để cuộn</string>
     <string name="summary_analog_scrolling">Chọn một cần analog để cuộn khi ở chế độ mô phỏng chuột</string>
@@ -379,10 +351,6 @@
     <string name="perf_overlay_lite_streamdetails">%1$s</string>
     <string name="perf_overlay_lite_fps">%1$.2f</string>
     <string name="perf_overlay_lite_decoder">Bộ giải mã: %1$s</string>
-    <string name="title_import_keyboard_layout">Nhập bố cục bàn phím</string>
-    <string name="title_export_keyboard_layout">Xuất bố cục bàn phím</string>
-    <string name="summary_import_keyboard_layout">Thao tác này sẽ ghi đè bố cục hiện tại.</string>
-    <string name="summary_export_keyboard_layout">Xuất bố cục bàn phím hiện tại</string>
 
     <string name="title_manual_enter_bitrate">Tùy chỉnh bitrate</string>
     <string name="summary_manual_enter_bitrate">Tự nhập tốc độ truyền tải.\nCó thể vượt quá giới hạn tối đa của thanh trượt.</string>
@@ -400,8 +368,6 @@
     <string name="title_checkbox_mouse_local_cursor">Sử dụng con trỏ chuột nội bộ</string>
     <string name="summary_checkbox_mouse_local_cursor">Con trỏ chuột vật lý ngoài sẽ bị bắt, tùy chọn này sẽ hiển thị con trỏ chuột của hệ thống Android</string>
 
-    <string name="title_checkbox_onscreen_style_official">Giao diện tay cầm ảo chính thức</string>
-    <string name="summary_checkbox_onscreen_style_official">Nếu bạn vẫn thích kiểu giao diện tay cầm ảo cũ, bạn có thể chọn tùy chọn này.\nNút có thể là hình vuông nếu bạn chọn nút ảo phía dưới [Nút bình thường là nút vuông]</string>
 
     <string name="title_checkbox_enable_perf_overlay_lite">Bật chế độ đơn giản</string>
     <string name="summary_checkbox_enable_perf_overlay_lite">Hiển thị thông tin hiệu suất đơn giản: Tốc độ mạng / Độ trễ / Giải mã / Tỷ lệ mất gói / FPS</string>
@@ -421,27 +387,16 @@
     <string name="title_auto_orientation">Tự động xoay màn hình</string>
     <string name="summary_auto_orientation">Màn hình stream sẽ hiển thị theo hướng của thiết bị khi bắt đầu stream.</string>
 
-    <string name="title_import_special_button">Nhập phím tùy chỉnh</string>
-    <string name="summary_import_special_button">Sử dụng được trong Menu Quay lại và phím đặc biệt.\nLưu ý: Nhập sẽ ghi đè cấu hình hiện tại, vui lòng sao lưu trước.</string>
 
     <string name="title_software_update">Cập nhật phần mềm</string>
     <string name="summary_software_update">Xem phiên bản Artevibe mới nhất trên GitHub</string>
 
-    <string name="title_special_key_layout">Bố cục phím đặc biệt</string>
 
-    <string name="title_show_virtual_key">Hiển thị phím ảo trên màn hình</string>
-    <string name="summary_show_virtual_key">Hiển thị một lớp phím đặc biệt ảo trên màn hình cảm ứng.\nĐộ mờ của phím chia sẻ với tay cầm ảo phía trên.</string>
 
-    <string name="title_default_layout_scheme">Cấu hình bố cục mặc định</string>
-    <string name="summary_default_layout_scheme">Mỗi bố cục ban đầu giống nhau (được tạo từ file keyboards.json), bạn có thể xóa và chỉnh sửa theo ý</string>
 
     <string name="summary_vibrate_keyboard">Khi bạn nhấn nút trên màn hình, thiết bị sẽ rung. Áp dụng cả với nút tay cầm ảo.</string>
 
-    <string name="title_square_buttons">Nút hình vuông bình thường</string>
-    <string name="summary_square_buttons">Hình dạng nút ảo là nút vuông, mặc định là tròn.</string>
 
-    <string name="title_reset_keyboard_layout">Đặt lại bố cục bàn phím ảo</string>
-    <string name="summary_reset_keyboard_layout">Khởi tạo lại bố cục phím đặc biệt (đặt lại bố cục được chọn mặc định)</string>
 
     <string name="title_joyconfix">Tương thích JoyCon của Switch</string>
     <string name="summary_joyconfix">Nếu JoyCon của bạn không hoạt động hoặc nhận phím sai, bạn có thể bật tính năng này. Hỗ trợ Android 10 trở lên</string>
@@ -454,10 +409,6 @@
     <string name="summary_onscreen_keyboard_width">Điều chỉnh chiều rộng bàn phím đầy đủ ảo</string>
     <string name="summary_onscreen_keyboard_align_mode">Cách căn bàn phím đầy đủ ảo với màn hình</string>
 
-    <string name="title_free_analog_stick">Joystick tự do</string>
-    <string name="summary_free_analog_stick">Vị trí tâm của joystick trái và phải không cố định, có thể điều chỉnh tự do trong phạm vi nhất định.</string>
-    <string name="summary_free_analog_stick_opacity">Mặc định chỉ hiển thị nền khi di chuyển cần gạt. Nếu bạn không thích, có thể điều chỉnh độ mờ.</string>
-    <string name="title_free_analog_stick_opacity">Độ mờ nền của joystick tự do</string>
 
     <string name="title_exdisplay_mode">Chế độ màn hình ngoài (Beta)</string>
     <string name="summary_exdisplay_mode">Hiển thị hình ảnh stream trên màn hình ngoài, nút ảo và các điều khiển khác trên điện thoại.</string>
@@ -489,8 +440,6 @@
     <string name="summary_touchpad_sensitivity_y">Áp dụng cho chế độ touchpad chuột và điều khiển touchpad bằng nút đặc biệt ảo;\nCả hai dùng chung giá trị độ nhạy, nhưng hiệu suất có thể khác nhau.\nKhông biết có ai dùng cả hai cùng lúc không?</string>
     <string name="title_device_rumble">Bắt buộc rung trên thiết bị</string>
     <string name="summary_device_rumble">Nếu bạn không hài lòng với rung của tay cầm chơi game đã kết nối, bạn có thể bật tùy chọn này.\nKhông có tác dụng nếu buộc sử dụng driver USB tích hợp của Artevibe</string>
-    <string name="title_clear_default_special_button">Tắt các phím đặc biệt mặc định</string>
-    <string name="summary_clear_default_special_button">Nếu bạn thấy các lệnh tích hợp trong menu quay lại không hữu ích, bạn có thể tắt chúng và dùng các phím tự nhập.</string>
     <string name="title_trackpad_sensitivity_x">Độ nhạy trackpad trục X</string>
     <string name="summary_trackpad_sensitivity_x">Độ nhạy trục X của trackpad, nhập số âm để đảo chiều</string>
     <string name="title_trackpad_sensitivity_y">Độ nhạy trackpad trục Y</string>
@@ -600,10 +549,6 @@
 
     <string name="proceed">Tiếp tục</string>
     <string name="cancel">Hủy</string>
-    <string name="configuration_mode_disable_enable_buttons">Chế độ cấu hình (Tắt/Bật nút)</string>
-    <string name="configuration_mode_move_buttons">Chế độ cấu hình (Di chuyển nút)</string>
-    <string name="configuration_mode_resize_buttons">Chế độ cấu hình (Thay đổi kích thước nút)</string>
-    <string name="configuration_mode_exiting">Thoát chế độ cấu hình</string>
     <string name="unlocking_or_starting">Máy chủ đang khởi động hoặc máy tính đang mở khóa, vui lòng đợi…</string>
     <string name="error_msg_permission_denied">Quyền bị từ chối</string>
     <string name="error_msg_timeout">Hết thời gian kết nối</string>
