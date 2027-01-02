@@ -3,7 +3,7 @@ import base64, io, re, subprocess, time
 import xml.etree.ElementTree as ET
 from PIL import Image
 
-PKG = 'com.limelight.noirdebug'
+PKG = 'io.github.whatanoob.artevibe.debug'
 
 def adb(*args, check=True, binary=False):
     r = subprocess.run(['adb', *args], capture_output=True)
