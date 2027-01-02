@@ -1,4 +1,4 @@
-# Artemide Opus
+# Artevibe
 
 A fork of [Artemide](https://github.com/derflacco/moonlight-android), the Android client for streaming games from your PC, with some tweaks, features and fixes that I had Claude Opus 5.6 work on.
 
@@ -11,21 +11,14 @@ A fork of [Artemide](https://github.com/derflacco/moonlight-android), the Androi
 
 It's based on Artemide's [`Artemide_Experimental_Async`](https://github.com/derflacco/moonlight-android/tree/Artemide_Experimental_Async) branch, and has everything that branch had when it was last merged. This project isn't affiliated with Artemide's developer or with Anthropic.
 
-## Contents
+## Features
 
-- [Layout editor](#layout-editor)
-- [A layout for each app](#a-layout-for-each-app)
-- [New stream menu](#new-stream-menu)
-- [Zoom keys](#zoom-keys)
-- [Fixes](#fixes)
-- [Building](#building)
-- [Credits and license](#credits-and-license)
+Tap a feature to see what it does. The screenshots are from an emulator, so they show a colored background instead of a game.
 
-The screenshots are from an emulator, so they show a colored background instead of a game.
+<details>
+<summary><h3>Layout editor</h3><br>Move, resize and line up the on-screen special keys while streaming, with a grid and undo.</summary>
 
-## Layout editor
-
-A new editor for the on-screen special keys, which replaces the old move, resize and hide modes. Open it while streaming with **back → Controls → Edit layout**.
+It replaces the old move, resize and hide modes. Open it while streaming with **back → Controls → Edit layout**.
 
 ![Dragging a button in the layout editor, with a line that shows it is level with another button](docs/screenshots/editor-lining-up.jpg)
 
@@ -48,7 +41,10 @@ The gear that used to be on the stream is off by default. To bring it back, turn
 
 The on-screen *controller* still uses Artemide's own editor.
 
-## A layout for each app
+</details>
+
+<details>
+<summary><h3>A layout for each app</h3><br>Give a game its own on-screen layout, or share one between all of them.</summary>
 
 Every app can have its own layout, use one of the five profiles, or share the same layout as the other apps. Tap **Layout** in the editor's toolbar to choose.
 
@@ -56,9 +52,10 @@ Every app can have its own layout, use one of the five profiles, or share the sa
 
 This goes by the apps in your PC's app list. Games that you start from the Desktop or from Steam Big Picture share that entry's layout.
 
-## New stream menu
+</details>
 
-The back button opens a side panel with tabs, instead of a plain list with more lists inside it.
+<details>
+<summary><h3>New stream menu</h3><br>The back button opens a side panel with tabs instead of a list.</summary>
 
 ![The Controls tab of the stream menu](docs/screenshots/menu-controls.jpg)
 
@@ -69,9 +66,12 @@ The back button opens a side panel with tabs, instead of a plain list with more 
 
 ![The Keys tab of the stream menu](docs/screenshots/menu-keys.jpg)
 
-## Zoom keys
+</details>
 
-On-screen keys that switch between the normal picture and a zoomed view. Each key remembers its own view.
+<details>
+<summary><h3>Zoom keys</h3><br>On-screen keys that switch to a zoomed view and back.</summary>
+
+Each key remembers its own view, so you can have several.
 
 - **Hold** the key to choose a view, by moving and zooming with your fingers. **Tap** it to save.
 - After that, **tap** it to switch the view on or off.
@@ -90,6 +90,8 @@ To get one, import a file like this with **Import Custom Keys** in the settings,
   ]
 }
 ```
+
+</details>
 
 ## Fixes
 
