@@ -61,8 +61,13 @@ public class TrackpadContext implements TouchContext {
     public TrackpadContext(NvConnection conn, int actionIndex, boolean swapAxis, int sensitivityX, int sensitivityY) {
         this(conn, actionIndex);
         this.swapAxis = swapAxis;
-        this.sensitivityX = (float) sensitivityX / 100;
-        this.sensitivityY = (float) sensitivityY / 100;
+        setSensitivity(sensitivityX, sensitivityY);
+    }
+
+    /** Sets how fast the mouse moves, in percent. */
+    public void setSensitivity(int x, int y) {
+        sensitivityX = x / 100f;
+        sensitivityY = y / 100f;
     }
 
     private final Runnable scrollTransitionRunnable = new Runnable() {

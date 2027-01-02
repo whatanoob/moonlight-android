@@ -218,7 +218,7 @@
 
         <!-- Takes the place of the stream while a layout is imported from a file -->
         <activity
-            android:name=".binding.input.virtual_controller.keyboard.LayoutImportActivity"
+            android:name=".binding.input.controls.LayoutImportActivity"
             android:configChanges="mcc|mnc|locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|fontScale|uiMode|orientation|screenSize|smallestScreenSize|layoutDirection"
             android:excludeFromRecents="true"
             android:exported="false"

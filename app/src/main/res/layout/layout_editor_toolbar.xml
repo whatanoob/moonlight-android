@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="344dp"
+    android:layout_width="360dp"
     android:layout_height="wrap_content"
     android:layout_gravity="top|center_horizontal"
     android:background="@drawable/layout_editor_background"
@@ -131,6 +131,13 @@
                 android:textColor="#FAFAFA"
                 android:textSize="15sp"
                 android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/editorEdit"
+                style="@style/LayoutEditorButton"
+                android:contentDescription="@string/control_edit"
+                android:src="@drawable/ic_side_menu_edit"
+                android:tint="@color/overlay_accent" />
 
             <ImageButton
                 android:id="@+id/editorSizeTool"
