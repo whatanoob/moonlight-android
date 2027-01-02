@@ -183,9 +183,35 @@ public class PanZoomHandler {
         activeZoomKey = key;
     }
 
+    /**
+     * Starts choosing the view of a zoom key with the one it already has, unless the stream was
+     * zoomed in on something else before.
+     */
+    public void startChoosingView(String key) {
+        ZoomView zoomedView = zoomedViews.get(key);
+        boolean showsSomethingElse = activeZoomKey == null && isZoomedIn();
+        beginZoomedView(key);
+        if (zoomedView != null && !showsSomethingElse) {
+            showView(zoomedView);
+        }
+    }
+
+    /** @return false if it is not zoomed in, so that there is no view for the key */
+    public boolean finishChoosingView() {
+        if (!isZoomedIn()) {
+            activeZoomKey = null;
+        }
+        saveZoomedView();
+        return activeZoomKey != null;
+    }
+
+    private boolean isZoomedIn() {
+        return scaleFactor > 1.01f;
+    }
+
     /** Saves what is shown as the view of the active zoom key, if it isn't already. */
     public void saveZoomedView() {
-        if (activeZoomKey == null) {
+        if (activeZoomKey == null || !isZoomedIn()) {
             return;
         }
         ZoomView current = getCurrentView();

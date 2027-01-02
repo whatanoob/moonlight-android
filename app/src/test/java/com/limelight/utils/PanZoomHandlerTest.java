@@ -22,6 +22,7 @@ import java.util.Map;
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
@@ -141,6 +142,30 @@ public class PanZoomHandlerTest {
         handler.toggleView("a");
         handler.toggleView("a");
         assertSame(view, saved.get("a"));
+    }
+
+    @Test
+    public void choosingStartsWithTheSavedView() {
+        saved.put("a", new ZoomView(2, 0.375f, 0.35f));
+        handler.startChoosingView("a");
+        assertView(2, -500, -200);
+        assertTrue(handler.finishChoosingView());
+
+        // Zoomed in before the key was held
+        handler.toggleView("a");
+        show(3, -1000, -700);
+        handler.startChoosingView("a");
+        assertTrue(handler.finishChoosingView());
+        assertView(3, -1000, -700);
+        assertTrue(new ZoomView(3, 2000 / 6000f, 1200 / 3000f).isCloseTo(saved.get("a")));
+    }
+
+    @Test
+    public void nothingIsSavedWithoutZoomingIn() {
+        handler.startChoosingView("a");
+        assertFalse(handler.finishChoosingView());
+        assertNull(handler.getActiveZoomKey());
+        assertNull(saved.get("a"));
     }
 
     @Test

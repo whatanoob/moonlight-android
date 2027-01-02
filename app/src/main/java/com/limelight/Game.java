@@ -4332,7 +4332,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
             onScreenControls.releaseAll();
         }
 
-        panZoomHandler.beginZoomedView(key);
+        panZoomHandler.startChoosingView(key);
         toggleZoomMode();
         updateZoomKeys();
     }
@@ -4359,12 +4359,13 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
 
     public void toggleZoomMode() {
         this.isPanZoomMode = !this.isPanZoomMode;
-        boolean isZoomKeyView = panZoomHandler.getActiveZoomKey() != null;
         if (this.isPanZoomMode) {
+            boolean isZoomKeyView = panZoomHandler.getActiveZoomKey() != null;
             Toast.makeText(this, getString(isZoomKeyView ? R.string.zoom_key_choosing : R.string.pan_zoom_mode_enabled), Toast.LENGTH_SHORT).show();
         } else {
-            Toast.makeText(this, getString(isZoomKeyView ? R.string.zoom_key_saved : R.string.pan_zoom_mode_disabled), Toast.LENGTH_SHORT).show();
-            panZoomHandler.saveZoomedView();
+            boolean saved = panZoomHandler.finishChoosingView();
+            Toast.makeText(this, getString(saved ? R.string.zoom_key_saved : R.string.pan_zoom_mode_disabled), Toast.LENGTH_SHORT).show();
+            updateZoomKeys();
         }
         updateZoomButtonAppearance();
 
@@ -4539,7 +4540,7 @@ public class Game extends AppCompatActivity implements SurfaceHolder.Callback,
         // Always exit zoom mode if mouse mode has changed
         if (isPanZoomMode) {
             isPanZoomMode = false;
-            panZoomHandler.saveZoomedView();
+            panZoomHandler.finishChoosingView();
         }
         updateZoomButtonAppearance();
     }

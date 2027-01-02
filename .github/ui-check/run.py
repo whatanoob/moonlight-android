@@ -132,7 +132,8 @@ def editing_menu_keys():
 @step
 def controller_in_the_menu():
     open_menu('Touch')
-    for key in ('DPAD_RIGHT', 'DPAD_DOWN', 'DPAD_DOWN', 'BUTTON_A'): sh(f'input gamepad keyevent {key}'); time.sleep(0.4)
+    # The first key only shows the focus
+    for key in ('DPAD_RIGHT', 'DPAD_RIGHT', 'DPAD_DOWN', 'DPAD_DOWN', 'DPAD_DOWN', 'BUTTON_A'): sh(f'input gamepad keyevent {key}'); time.sleep(0.4)
     shot('c9_with_a_controller'); print([n.get('bounds') for n in nodes() if n.get('focused') == 'true']); back()
 
 @step
@@ -211,7 +212,7 @@ def own_layout_and_clipboard():
     tap_on('More'); tap_on('Remove all controls'); expect('all are gone', controls(OWN), []); expect('shared layout is unchanged', len(controls()), 14)
     tap_on('More'); tap_on('Paste layout', wait=1.5); expect('pasted', len(controls(OWN)), 14); shot('i1_pasted')
     tap_on('More'); tap_on('Restore the original layout', wait=1.5); shot('i2_original'); tap_on('Undo', wait=1); expect('undone', len(controls(OWN)), 14); done()
-    open_menu('Controls'); shot('i3_menu'); tap_on('Layout', wait=1); tap_on('Profile 2', wait=1.2); shot('i4_profile'); back(); shot('i5_profile_shown')
+    open_menu('Controls'); shot('i3_menu'); tap_on('Layout', wait=1); shot('i3_layouts'); tap_on('Profile 2', wait=1.2); shot('i4_profile'); back(); shot('i5_profile_shown')
 
 @step
 def zoom_views_per_app():
@@ -220,7 +221,7 @@ def zoom_views_per_app():
     tap(x, y, 1); shot('j1_zoomed'); hold(x, y, 1300)
     tap(x, y, 1); hold(x, y, 900, 1); swipe(900, 600, 1200, 600, 600); shot('j2_choosing'); tap(x, y, 1)
     first = saved('zoom').get('0_1', {}).get('custom_zoom1'); print(saved('zoom')); expect('view was saved for this app', bool(first) and first != [2, 0.6, 0.5], True)
-    stop_app(); start_stream(app=2); tap(x, y, 1); tap(x, y, 1); hold(x, y, 900, 1); swipe(1200, 600, 900, 600, 600); tap(x, y, 1)
+    stop_app(); start_stream(app=2); tap(x, y, 1); tap(x, y, 1); hold(x, y, 900, 1); swipe(1200, 600, 900, 600, 600); tap(x, y, 0.4); shot('j3_saved'); time.sleep(0.6)
     print(saved('zoom')); expect('other app has its own view', saved('zoom')['0_2']['custom_zoom1'] != first, True); expect('first app keeps its view', saved('zoom')['0_1']['custom_zoom1'], first)
     stop_app(); start_stream(); tap(x, y, 1); tap(x, y, 1); expect('view survives a restart', saved('zoom')['0_1']['custom_zoom1'], first)
 
@@ -242,6 +243,25 @@ def new_user():
     open_editor(); shot('l2_default_editor'); done()
     open_menu('Stream'); tap_on('Rotate Screen', wait=4); shot('l3_portrait'); back(); shot('l4_portrait_menu'); back()
     open_menu('Controls'); tap_on('Edit layout', wait=1.5); shot('l5_portrait_editor'); done(); open_menu('Stream'); tap_on('Rotate Screen', wait=4); shot('l6_back')
+
+@step
+def showcase():
+    def button(x, y, binding, icon='', label='', size=1.2, **look):
+        return {'id': f'{binding}', 'type': 'BUTTON', 'bindings': [[binding]], 'x': x, 'y': y, 'width': size, 'height': size, 'icon': icon, 'label': label, **look}
+    layout = [
+        {'id': 'move', 'type': 'STICK', 'bindings': [['KEY_W'], ['KEY_D'], ['KEY_S'], ['KEY_A']], 'x': 0.11, 'y': 0.7, 'width': 1.15, 'height': 1.15},
+        button(0.05, 0.12, 'KEY_ESC', 'pause', size=0.9), button(0.11, 0.12, 'KEY_M', 'map', size=0.9), button(0.17, 0.12, 'KEY_TAB', 'bag', size=0.9),
+        button(0.21, 0.5, 'KEY_SHIFT', 'run', size=1, mode='TOGGLE'),
+        button(0.95, 0.12, 'APP_ZOOM', size=0.9),
+        button(0.89, 0.86, 'PAD_A', fillColor='#4ADE80', color='#4ADE80'), button(0.945, 0.7, 'PAD_B', fillColor='#F87171', color='#F87171'),
+        button(0.835, 0.7, 'PAD_X', fillColor='#60A5FA', color='#60A5FA'), button(0.89, 0.54, 'PAD_Y', fillColor='#FACC15', color='#FACC15'),
+        button(0.77, 0.87, 'KEY_SPACE', 'jump', shape='SOFT', fillColor='#A78BFA', color='#A78BFA'),
+        button(0.77, 0.66, 'MOUSE_LEFT', 'sword', shape='SOFT', fillColor='#A78BFA', color='#A78BFA'),
+        button(0.77, 0.45, 'MOUSE_RIGHT', 'shield', shape='SOFT', fillColor='#A78BFA', color='#A78BFA'),
+        button(0.36, 0.91, 'KEY_1', shape='SQUARE', size=0.9), button(0.42, 0.91, 'KEY_2', shape='SQUARE', size=0.9), button(0.48, 0.91, 'KEY_3', shape='SQUARE', size=0.9),
+        button(0.89, 0.33, 'PAD_RT', shape='PILL', size=1.1)]
+    reset({'checkbox_show_controls': True}, {'controls': json.dumps(layout)}, False); start_stream(); expect('all are valid', len(controls()), len(layout)); shot('o1_showcase')
+    open_editor(); tap(*center('KEY_SPACE')); tap(*center('KEY_SPACE'), 1.2); shot('o2_action'); tap_on('Look'); shot('o3_look'); scroll_to('Color: Yellow'); shot('o4_colors'); back(); done()
 
 @step
 def settings():
