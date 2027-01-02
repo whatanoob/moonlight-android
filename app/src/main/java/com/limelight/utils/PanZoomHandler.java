@@ -7,19 +7,18 @@ import android.view.ScaleGestureDetector;
 import android.view.View;
 
 import com.limelight.Game;
-import com.limelight.LimeLog;
+import com.limelight.binding.input.controls.ZoomView;
 import com.limelight.preferences.PreferenceConfiguration;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-
 public class PanZoomHandler {
+    /** Where the view of each zoom key is saved, once one has been chosen. */
+    public interface ZoomedViews {
+        /** @return null if there is none */
+        ZoomView get(String key);
+
+        void set(String key, ZoomView view);
+    }
+
     static private final float MAX_SCALE = 10.0f;
 
     private final Game game;
@@ -34,16 +33,16 @@ public class PanZoomHandler {
     private float parentWidth, parentHeight = 0;
     private float childWidth, childHeight = 0;
 
-    // Views are { scale, x, y }. Each zoom key has its own zoomed view once one has been chosen.
-    private final Map<String, float[]> zoomedViews = new HashMap<>();
+    private final ZoomedViews zoomedViews;
     private String activeZoomKey; // The key whose view is shown, or null for the normal view
-    private float[] normalView = { 1, 0, 0 };
+    private ZoomView normalView = new ZoomView(1, 0.5f, 0.5f);
 
-    public PanZoomHandler(Context context, Game game, View streamView, View parent, PreferenceConfiguration prefConfig) {
+    public PanZoomHandler(Context context, Game game, View streamView, View parent, PreferenceConfiguration prefConfig, ZoomedViews zoomedViews) {
         this.game = game;
         this.streamView = streamView;
         this.parent = parent;
         this.prefConfig = prefConfig;
+        this.zoomedViews = zoomedViews;
         this.isTopMode = prefConfig.alignDisplayTopCenter;
         scaleGestureDetector = new ScaleGestureDetector(context, new ScaleListener());
         gestureDetector = new GestureDetector(context, new GestureListener());
@@ -170,16 +169,7 @@ public class PanZoomHandler {
         }
     }
 
-    public void setInitialZoomAndPan(float scale, float offsetX, float offsetY) {
-        this.scaleFactor = scale;
-        // apply to view
-        streamView.setScaleX(scaleFactor);
-        streamView.setScaleY(scaleFactor);
-        this.childX = offsetX;
-        this.childY = offsetY;
-        streamView.setX(childX);
-        streamView.setY(childY);
-    }
+    // ---- Zoom keys
 
     /**
      * Starts choosing a new zoomed view for a zoom key, remembering the normal view to go back to.
@@ -188,9 +178,47 @@ public class PanZoomHandler {
         if (activeZoomKey == null) {
             normalView = getCurrentView();
         } else {
-            zoomedViews.put(activeZoomKey, getCurrentView());
+            saveZoomedView();
         }
         activeZoomKey = key;
+    }
+
+    /**
+     * Starts choosing the view of a zoom key with the one it already has, unless the stream was
+     * zoomed in on something else before.
+     */
+    public void startChoosingView(String key) {
+        ZoomView zoomedView = zoomedViews.get(key);
+        boolean showsSomethingElse = activeZoomKey == null && isZoomedIn();
+        beginZoomedView(key);
+        if (zoomedView != null && !showsSomethingElse) {
+            showView(zoomedView);
+        }
+    }
+
+    /** @return false if it is not zoomed in, so that there is no view for the key */
+    public boolean finishChoosingView() {
+        if (!isZoomedIn()) {
+            activeZoomKey = null;
+        }
+        saveZoomedView();
+        return activeZoomKey != null;
+    }
+
+    private boolean isZoomedIn() {
+        return scaleFactor > 1.01f;
+    }
+
+    /** Saves what is shown as the view of the active zoom key, if it isn't already. */
+    public void saveZoomedView() {
+        if (activeZoomKey == null || !isZoomedIn()) {
+            return;
+        }
+        ZoomView current = getCurrentView();
+        ZoomView saved = zoomedViews.get(activeZoomKey);
+        if (saved == null || !saved.isCloseTo(current)) {
+            zoomedViews.set(activeZoomKey, current);
+        }
     }
 
     /**
@@ -198,24 +226,24 @@ public class PanZoomHandler {
      * @return false if no zoomed view has been chosen for this key yet
      */
     public boolean toggleView(String key) {
-        if (activeZoomKey == null && zoomedViews.get(key) == null && scaleFactor > 1) {
+        ZoomView zoomedView = zoomedViews.get(key);
+        if (activeZoomKey == null && zoomedView == null && scaleFactor > 1) {
             // Zoomed in without a zoom key: use that as the key's view, so it can zoom back out
             activeZoomKey = key;
         }
 
         if (key.equals(activeZoomKey)) {
-            zoomedViews.put(key, getCurrentView());
+            saveZoomedView();
             activeZoomKey = null;
-            applyView(normalView);
+            showView(normalView);
             return true;
         }
 
-        float[] zoomedView = zoomedViews.get(key);
         if (zoomedView == null) {
             return false;
         }
         beginZoomedView(key);
-        applyView(zoomedView);
+        showView(zoomedView);
         return true;
     }
 
@@ -224,54 +252,29 @@ public class PanZoomHandler {
         return activeZoomKey;
     }
 
-    /** @return the zoomed views of all zoom keys as JSON, for restoreZoomedViews() */
-    public String saveZoomedViews() {
-        if (activeZoomKey != null) {
-            zoomedViews.put(activeZoomKey, getCurrentView());
-        }
-
-        JSONObject json = new JSONObject();
-        try {
-            for (Map.Entry<String, float[]> entry : zoomedViews.entrySet()) {
-                JSONArray view = new JSONArray();
-                for (float value : entry.getValue()) {
-                    view.put((double) value);
-                }
-                json.put(entry.getKey(), view);
+    /** Finds out which zoom key the current view belongs to, after it was restored. */
+    public void findActiveZoomKey(Iterable<String> keys) {
+        for (String key : keys) {
+            ZoomView view = zoomedViews.get(key);
+            if (scaleFactor > 1 && view != null && view.isCloseTo(getCurrentView())) {
+                activeZoomKey = key;
+                return;
             }
-        } catch (JSONException e) {
-            LimeLog.warning("Unable to save zoomed views: " + e);
-        }
-        return json.toString();
-    }
-
-    public void restoreZoomedViews(String savedViews) {
-        try {
-            JSONObject json = new JSONObject(savedViews);
-            for (Iterator<String> keys = json.keys(); keys.hasNext(); ) {
-                String key = keys.next();
-                JSONArray values = json.getJSONArray(key);
-                float[] view = {
-                        (float) values.getDouble(0),
-                        (float) values.getDouble(1),
-                        (float) values.getDouble(2)
-                };
-                zoomedViews.put(key, view);
-                if (view[0] > 1 && Arrays.equals(view, getCurrentView())) {
-                    activeZoomKey = key;
-                }
-            }
-        } catch (JSONException e) {
-            LimeLog.warning("Unable to restore zoomed views: " + e);
         }
     }
 
-    private float[] getCurrentView() {
-        return new float[] { scaleFactor, childX, childY };
+    public ZoomView getCurrentView() {
+        updateDimensions();
+        return new ZoomView(scaleFactor, (parentWidth / 2 - childX) / childWidth, (parentHeight / 2 - childY) / childHeight);
     }
 
-    private void applyView(float[] view) {
-        setInitialZoomAndPan(view[0], view[1], view[2]);
+    public void showView(ZoomView view) {
+        scaleFactor = view.scale;
+        streamView.setScaleX(scaleFactor);
+        streamView.setScaleY(scaleFactor);
+        updateDimensions();
+        childX = parentWidth / 2 - view.x * childWidth;
+        childY = parentHeight / 2 - view.y * childHeight;
         constrainToBounds();
     }
 
@@ -285,8 +288,4 @@ public class PanZoomHandler {
                 (y - streamView.getY()) / streamView.getScaleY()
         };
     }
-
-    public float getScaleFactor() { return scaleFactor; }
-    public float getChildX() { return childX; }
-    public float getChildY() { return childY; }
 }

@@ -44,15 +44,13 @@ import android.view.WindowInsets;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import com.google.gson.Gson;
 import com.limelight.DebugInfoActivity;
 import com.limelight.BuildConfig;
-import com.limelight.GameMenu;
 import com.limelight.LimeLog;
 import com.limelight.PcView;
 import com.limelight.R;
-import com.limelight.binding.input.virtual_controller.keyboard.KeyBoardControllerConfigurationLoader;
-import com.limelight.binding.input.virtual_controller.keyboard.LayoutFile;
+import com.limelight.binding.input.controls.LayoutFile;
+import com.limelight.binding.input.controls.LayoutProfiles;
 import com.limelight.binding.video.MediaCodecHelper;
 import com.limelight.perf.CpuWarmUp;
 import com.limelight.utils.Dialog;
@@ -1315,6 +1313,13 @@ public class StreamSettings extends AppCompatActivity {
         }
 
         public void initializePreferences() {
+            // Without this, the setting would be off until it is changed for the first time
+            SharedPreferences settings = getPrefs();
+            if (!settings.contains(PreferenceConfiguration.SHOW_ON_SCREEN_CONTROLS)
+                    && PreferenceConfiguration.readPreferences(requireActivity()).showOnScreenControls) {
+                settings.edit().putBoolean(PreferenceConfiguration.SHOW_ON_SCREEN_CONTROLS, true).apply();
+            }
+
             addPreferencesFromResource(R.xml.preferences);
             PreferenceScreen screen = getPreferenceScreen();
 
@@ -1324,10 +1329,6 @@ public class StreamSettings extends AppCompatActivity {
             // hide on-screen controls category on non touch screen devices
             if (!pm.hasSystemFeature(PackageManager.FEATURE_TOUCHSCREEN)) {
                 PreferenceCategory category = findPreference("category_onscreen_controls");
-                if (category != null) {
-                    screen.removePreference(category);
-                }
-                category = findPreference("category_special_key_layout");
                 if (category != null) {
                     screen.removePreference(category);
                 }
@@ -1393,9 +1394,6 @@ public class StreamSettings extends AppCompatActivity {
                 PreferenceCategory category = findPreference("category_onscreen_controls");
                 if (category != null) {
                     category.removePreference(findPreference("checkbox_vibrate_osc"));
-                }
-                category = findPreference("category_special_key_layout");
-                if (category != null) {
                     category.removePreference(findPreference("checkbox_vibrate_keyboard"));
                 }
                 category = findPreference("category_gamepad_settings");
@@ -1737,20 +1735,6 @@ public class StreamSettings extends AppCompatActivity {
                         intent.addCategory(Intent.CATEGORY_OPENABLE);
                         intent.setType("application/json");
                         startActivityForResult(intent, READ_REQUEST_CODE);
-                        return false;
-                    }
-                });
-            }
-
-            _pref = findPreference("import_special_button_file");
-            if (_pref != null) {
-                _pref.setOnPreferenceClickListener(new Preference.OnPreferenceClickListener() {
-                    @Override
-                    public boolean onPreferenceClick(Preference preference) {
-                        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-                        intent.addCategory(Intent.CATEGORY_OPENABLE);
-                        intent.setType("application/json");
-                        startActivityForResult(intent, READ_REQUEST_SPECIAL_CODE);
                         return false;
                     }
                 });
@@ -2138,7 +2122,6 @@ public class StreamSettings extends AppCompatActivity {
         }
 
         int READ_REQUEST_CODE = 1001;
-        int READ_REQUEST_SPECIAL_CODE = 1002;
 
         @Override
         public void onActivityResult(int requestCode, int resultCode, Intent data) {
@@ -2160,27 +2143,7 @@ public class StreamSettings extends AppCompatActivity {
                         Toast.makeText(getActivity(), getString(R.string.pref_empty_file), Toast.LENGTH_SHORT).show();
                         return;
                     }
-                    String name = getPrefs().getString(KeyBoardControllerConfigurationLoader.OSC_PREFERENCE, KeyBoardControllerConfigurationLoader.OSC_PREFERENCE_VALUE);
-                    LayoutFile.read(json).saveTo(requireActivity(), name);
-                    Toast.makeText(getActivity(), getString(R.string.pref_import_success), Toast.LENGTH_SHORT).show();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                    Toast.makeText(getActivity(), getString(R.string.pref_error_occurred) + e.getMessage(), Toast.LENGTH_SHORT).show();
-                }
-                return;
-            }
-
-            if (requestCode == READ_REQUEST_SPECIAL_CODE && resultCode == Activity.RESULT_OK && data.getData() != null) {
-                try {
-                    Uri uri = data.getData();
-                    String json = FileUriUtils.openUriForRead(getActivity(), uri);
-                    if (TextUtils.isEmpty(json)) {
-                        Toast.makeText(getActivity(), getString(R.string.pref_empty_file), Toast.LENGTH_SHORT).show();
-                        return;
-                    }
-                    SharedPreferences.Editor prefEditor = getActivity().getSharedPreferences(GameMenu.PREF_NAME, Activity.MODE_PRIVATE).edit();
-                    prefEditor.putString(GameMenu.KEY_NAME, json);
-                    prefEditor.apply();
+                    LayoutFile.importTo(requireActivity(), getDefaultLayout(), json);
                     Toast.makeText(getActivity(), getString(R.string.pref_import_success), Toast.LENGTH_SHORT).show();
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -2205,42 +2168,19 @@ public class StreamSettings extends AppCompatActivity {
                         ConfirmDeleteOscPreference.DialogFragmentCompat.newInstance(preference.getKey());
                 dialogFragment.setTargetFragment(this, 0);
                 dialogFragment.show(getFragmentManager(), null);
-            } else if (preference instanceof ConfirmDeleteKeyboardPreference) {
-                DialogFragment dialogFragment =
-                        ConfirmDeleteKeyboardPreference.DialogFragmentCompat.newInstance(preference.getKey());
-                dialogFragment.setTargetFragment(this, 0);
-                dialogFragment.show(getFragmentManager(), null);
             } else {
                 super.onDisplayPreferenceDialog(preference);
             }
         }
 
-        private File getJsonContent(Context context,File file){
-            String name = getPrefs().getString(KeyBoardControllerConfigurationLoader.OSC_PREFERENCE, KeyBoardControllerConfigurationLoader.OSC_PREFERENCE_VALUE);
-            SharedPreferences pref = context.getSharedPreferences(name, Activity.MODE_PRIVATE);
-            Map<String,?> map = pref.getAll();
-            File file1= new File(file,name+".json");
-            String jsonStr=new Gson().toJson(map);
-            if(!FileUriUtils.writerFileString(file1,jsonStr)){
-                return null;
-            }
-            return file1;
+        private String getDefaultLayout() {
+            return new LayoutProfiles(requireActivity(), null, null).getDefault();
         }
 
-        //获取所有设置项配置文件
-        private File getAllJsonData(File file){
-            SharedPreferences pref = getPrefs();
-            Map<String,?> map = pref.getAll();
-            //获取适配电脑的数据库信息
-//            List<ComputerDetails> map= new ComputerDatabaseManager(context).getAllComputers();
-            File file1= new File(file,"allJSON.json");
-            String jsonStr=new Gson().toJson(map);
-            if(!FileUriUtils.writerFileString(file1,jsonStr)){
-                return null;
-            }
-            return file1;
+        private File getJsonContent(Context context, File folder) {
+            File file = new File(folder, "Artevibe layout.json");
+            return FileUriUtils.writerFileString(file, LayoutFile.export(context, getDefaultLayout())) ? file : null;
         }
-
     }
 }
 

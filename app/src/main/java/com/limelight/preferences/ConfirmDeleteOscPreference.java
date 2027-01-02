@@ -6,8 +6,8 @@ import android.util.AttributeSet;
 import android.widget.Toast;
 
 import com.limelight.R;
-
-import static com.limelight.binding.input.virtual_controller.VirtualControllerConfigurationLoader.OSC_PREFERENCE;
+import com.limelight.binding.input.controls.LayoutProfiles;
+import com.limelight.binding.input.controls.LayoutStore;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -43,7 +43,7 @@ public class ConfirmDeleteOscPreference extends DialogPreference {
         @Override
         public void onDialogClosed(boolean positiveResult) {
             if (positiveResult) {
-                getContext().getSharedPreferences(OSC_PREFERENCE, Context.MODE_PRIVATE).edit().clear().apply();
+                LayoutStore.reset(getContext(), new LayoutProfiles(getContext(), null, null).getDefault());
                 Toast.makeText(getContext(), R.string.toast_reset_osc_success, Toast.LENGTH_SHORT).show();
             }
         }

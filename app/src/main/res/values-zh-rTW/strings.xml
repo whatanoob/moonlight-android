@@ -8,10 +8,6 @@
 	<string name="scut_invalid_app_id">提供的應用程式無效</string>
 
 	<string name="menu_button">選單</string>
-	<string name="configuration_mode_move_buttons">移動按鈕模式</string>
-	<string name="configuration_mode_resize_buttons">調整按鈕大小模式</string>
-	<string name="configuration_mode_disable_enable_buttons">啟用/停用按鈕模式</string>
-	<string name="configuration_mode_exiting">正在退出配置模式</string>
 	<string name="help_loading_title">說明檢視器</string>
 	<string name="help_loading_msg">正在載入說明頁面…</string>
 
@@ -257,21 +253,9 @@
 	<string name="title_checkbox_mouse_nav_buttons">啟用上一頁/下一頁滑鼠按鍵</string>
 	<string name="summary_checkbox_mouse_nav_buttons">啟用此選項可能導致部分裝置無法正常右鍵點擊</string>
 
-	<string name="category_on_screen_controls_settings">螢幕控制設定</string>
 	<string name="title_checkbox_show_onscreen_controls">顯示螢幕控制按鍵</string>
-	<string name="summary_checkbox_show_onscreen_controls">在觸控螢幕上顯示虛擬手把</string>
-	<string name="title_hide_osc_when_has_gamepad">使用手把時隱藏虛擬手把</string>
-	<string name="summary_hide_osc_when_has_gamepad">當連接實體手把時隱藏虛擬手把</string>
-	<string name="title_checkbox_vibrate_osc">啟用震動</string>
 	<string name="summary_checkbox_vibrate_osc">讓裝置震動以模擬螢幕控制的震撼回饋</string>
-	<string name="title_only_l3r3">僅顯示 L3 與 R3</string>
-	<string name="summary_only_l3r3">隱藏除 L3 與 R3 以外的所有虛擬按鍵</string>
-	<string name="title_show_guide_button">顯示 Guide 鍵</string>
-	<string name="summary_show_guide_button">在螢幕上顯示 Guide 鍵</string>
-	<string name="title_reset_osc">清除已儲存的螢幕控制版面</string>
-	<string name="summary_reset_osc">將所有螢幕控制重設為預設大小與位置</string>
 	<string name="dialog_title_reset_osc">重設版面</string>
-	<string name="dialog_text_reset_osc">確定要刪除已儲存的螢幕控制版面嗎？</string>
 	<string name="toast_reset_osc_success">螢幕控制已重設為預設值</string>
 	<string name="title_osc_opacity">調整螢幕控制不透明度</string>
 	<string name="summary_osc_opacity">使螢幕控制更透明或更不透明</string>
@@ -321,8 +305,6 @@
 	<string name="summary_troubleshooting">檢視診斷與修復常見串流問題的提示</string>
 	<string name="title_privacy_policy">隱私權政策</string>
 	<string name="summary_privacy_policy">檢視 Artemis 的隱私權政策</string>
-	<string name="title_special_key_help">自訂按鍵說明</string>
-	<string name="summary_special_key_help">有關如何設定自訂特殊按鍵的指引</string>
 	<string name="summary_performance_link">查看其他裝置的效能。\n請注意，這些資料由社群管理，非由 Artemis 官方管理，也不代表 Artemis 的官方立場。</string>
 	<string name="title_performance_link">效能儀表板</string>
 
@@ -377,21 +359,7 @@
 	<string name="game_menu_toggle_mouse_off">停用手把滑鼠控制</string>
 	<string name="game_menu_disconnect">中斷連線</string>
 	<string name="game_menu_task_manager">開啟工作管理員</string>
-	<string name="game_menu_send_keys_esc">ESC</string>
-	<string name="game_menu_send_keys_f11">F11</string>
-	<string name="game_menu_send_keys_alt_f4">Alt + F4</string>
-	<string name="game_menu_send_keys_ctrl_v">Ctrl + V</string>
-	<string name="game_menu_send_keys_win">Win (Meta)</string>
-	<string name="game_menu_send_keys_win_d">Win + D</string>
-	<string name="game_menu_send_keys_alt_b">Alt + B</string>
-	<string name="game_menu_send_keys_win_g">Win + G (Xbox Game Bar)</string>
-	<string name="game_menu_send_keys_ctrl_alt_tab">Ctrl + Alt + Tab</string>
-	<string name="game_menu_send_keys_shift_tab">Shift + Tab (Steam Overlay)</string>
-	<string name="game_menu_send_keys_alt_enter">Alt + Enter</string>
-	<string name="game_menu_send_keys_win_shift_left">Win + Shift + 左鍵（在顯示器間移動應用程式）</string>
 	<string name="game_menu_send_keys_ctrl_alt_shift_q">Ctrl + Alt + Shift + Q（電腦結束串流）</string>
-	<string name="game_menu_send_keys_ctrl_alt_shift_f1">Ctrl + Alt + Shift + F1（切換顯示器）</string>
-	<string name="game_menu_send_keys_ctrl_alt_shift_f12">Ctrl + Alt + Shift + F12（切換顯示器）</string>
 
 	<string name="toggle_pan_zoom_mode">切換平移/縮放模式</string>
 	<string name="pan_zoom_mode_enabled">已啟用平移/縮放模式</string>
@@ -413,10 +381,6 @@
 	<string name="perf_overlay_ai_delegate">代理：</string>
 	<string name="perf_overlay_lite_decoder">解碼器：%1$s</string>
 
-	<string name="title_import_keyboard_layout">匯入鍵盤佈局</string>
-	<string name="title_export_keyboard_layout">匯出鍵盤佈局</string>
-	<string name="summary_import_keyboard_layout">這將覆寫目前的佈局。</string>
-	<string name="summary_export_keyboard_layout">匯出目前的鍵盤佈局</string>
 
 	<string name="title_manual_enter_bitrate">自訂位元率</string>
 	<string name="summary_manual_enter_bitrate">手動輸入位元率。\n可超過拉桿的最大範圍。</string>
@@ -444,8 +408,6 @@
 	<string name="title_checkbox_multi_touch_gestures">啟用多點觸控手勢</string>
 	<string name="summary_checkbox_multi_touch_gestures">在多點觸控模式下：三指點擊開啟鍵盤、四指點擊開啟全鍵盤、五指點擊開啟快速選單。</string>
 
-	<string name="title_checkbox_onscreen_style_official">官方虛擬手把外觀</string>
-	<string name="summary_checkbox_onscreen_style_official">若偏好舊版官方虛擬手把按鈕樣式，可選擇此項。\n若選擇底部虛擬按鈕，按鍵外形可為方形【一般按鍵預設為方形】</string>
 
 	<string name="title_checkbox_enable_perf_overlay_lite">啟用精簡模式</string>
 	<string name="summary_checkbox_enable_perf_overlay_lite">顯示簡化的效能資訊：網路速度 / 延遲 / 解碼 / 封包遺失率 / FPS</string>
@@ -474,8 +436,6 @@
 	<string name="title_auto_orientation">自動方向</string>
 	<string name="summary_auto_orientation">串流開始時，畫面將依裝置方向顯示。</string>
 
-	<string name="title_import_special_button">匯入自訂按鍵</string>
-	<string name="summary_import_special_button">可於返回選單與特殊按鍵中使用。\n注意：匯入會覆寫目前設定，請先備份。</string>
 
 	<string name="summary_share_performance_logs">與朋友或社群分享您的效能資料</string>
 	<string name="title_share_performance_logs_button">分享效能日誌</string>
@@ -486,19 +446,10 @@
 	<string name="title_follow_update">追蹤更新</string>
 	<string name="summary_follow_update">使用 Obtainium 追蹤 Artevibe 更新</string>
 
-	<string name="title_special_key_layout">特殊按鍵佈局</string>
-	<string name="title_show_virtual_key">在螢幕上顯示虛擬按鍵</string>
-	<string name="summary_show_virtual_key">在觸控螢幕上顯示一層虛擬特殊按鍵。\n其透明度與上方虛擬手把共享。</string>
 
-	<string name="title_default_layout_scheme">預設佈局設定檔</string>
-	<string name="summary_default_layout_scheme">每個佈局設定檔初始皆相同（依 keyboards.json 產生），可自行刪除與調整</string>
 
 	<string name="summary_vibrate_keyboard">點擊螢幕按鍵時觸發手機震動馬達。本選項也可套用於虛擬手把按鍵。</string>
-	<string name="title_square_buttons">一般按鍵為方形</string>
-	<string name="summary_square_buttons">虛擬按鍵形狀為方形，預設為圓形。</string>
 
-	<string name="title_reset_keyboard_layout">重設虛擬鍵盤佈局</string>
-	<string name="summary_reset_keyboard_layout">初始化特殊按鍵佈局（重設預設選取的佈局方案）</string>
 
 	<string name="title_joyconfix">相容 Switch JoyCon</string>
 	<string name="summary_joyconfix">若您的 JoyCon 無法使用或按鍵辨識有問題，可嘗試啟用此功能。適配 Android 10 以上。</string>
@@ -513,10 +464,6 @@
 	<string name="summary_onscreen_keyboard_width">調整虛擬全鍵盤寬度</string>
 	<string name="summary_onscreen_keyboard_align_mode">虛擬全鍵盤相對檢視區的對齊方式</string>
 
-	<string name="title_free_analog_stick">自由類比搖桿</string>
-	<string name="summary_free_analog_stick">虛擬手把的左右搖桿中心點不固定，可在一定範圍內自由移動。</string>
-	<string name="summary_free_analog_stick_opacity">預設僅在搖桿移動時顯示背景。若不喜歡，可調整其不透明度效果。</string>
-	<string name="title_free_analog_stick_opacity">自由類比搖桿背景不透明度</string>
 
 	<string name="title_exdisplay_mode">外接顯示模式（Beta）</string>
 	<string name="title_fullexdisplay_mode">全外接顯示模式（Beta）</string>
@@ -548,8 +495,6 @@
 	<string name="title_device_rumble">強制使用裝置震動</string>
 	<string name="summary_device_rumble">若您對連接手把的震動不滿意，可啟用此選項。\n若強制使用 Artevibe 內建 USB 驅動程式則無效</string>
 
-	<string name="title_clear_default_special_button">停用預設特殊按鍵</string>
-	<string name="summary_clear_default_special_button">若覺得返回選單中的內建指令無用，可停用並改用您匯入的指令。</string>
 
 	<string name="title_trackpad_sensitivity_x">觸控板靈敏度 X</string>
 	<string name="summary_trackpad_sensitivity_x">觸控板 X 軸靈敏度，負值為方向反轉</string>
@@ -704,7 +649,6 @@
 	<string name="searchpreference_no_results">沒有結果</string>
 
 	<!-- Keyboard -->
-	<string name="keyboard_configure_movable">您現在可以移動設定按鈕。</string>
 
 	<!-- Compliance -->
 	<string name="category_basic_settings" />

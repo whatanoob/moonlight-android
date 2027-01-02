@@ -127,10 +127,10 @@ public class PreferenceConfiguration {
     static final String AUDIO_CONFIG_PREF_STRING = "list_audio_config";
     private static final String USB_DRIVER_PREF_SRING = "checkbox_usb_driver";
     private static final String VIDEO_FORMAT_PREF_STRING = "video_format";
-    private static final String ONSCREEN_CONTROLLER_PREF_STRING = "checkbox_show_onscreen_controls";
+    public static final String SHOW_ON_SCREEN_CONTROLS = "checkbox_show_controls";
+    private static final String OLD_SHOW_GAMEPAD = "checkbox_show_onscreen_controls";
+    private static final String OLD_SHOW_SPECIAL_KEYS = "checkbox_enable_keyboard";
     private static final String CHECKBOX_HIDE_OSC_WHEN_HAS_GAMEPAD = "checkbox_hide_osc_when_has_gamepad";
-    private static final String ONLY_L3_R3_PREF_STRING = "checkbox_only_show_L3R3";
-    private static final String SHOW_GUIDE_BUTTON_PREF_STRING = "checkbox_show_guide_button";
     private static final String LEGACY_DISABLE_FRAME_DROP_PREF_STRING = "checkbox_disable_frame_drop";
     private static final String ENABLE_HDR_PREF_STRING = "checkbox_enable_hdr";
     private static final String ENABLE_PIP_PREF_STRING = "checkbox_enable_pip";
@@ -186,13 +186,11 @@ public class PreferenceConfiguration {
     //竖屏模式
     private static final String CHECKBOX_AUTO_ORIENTATION = "checkbox_auto_orientation";
     //屏幕特殊按键
-    private static final String CHECKBOX_ENABLE_KEYBOARD = "checkbox_enable_keyboard";
 
     //屏幕特殊按键 震动
     private static final String CHECKBOX_ENABLE_KEYBOARD_VIBRATE = "checkbox_vibrate_keyboard";
 
     //自动摇杆
-    private static final String CHECKBOX_CHECKBOX_ENABLE_ANALOG_STICK_NEW = "checkbox_enable_analog_stick_new";
 
     //触控屏幕灵敏度
     private static final String SEEKBAR_TOUCH_SENSITIVITY = "seekbar_touch_sensitivity_opacity_x";
@@ -247,10 +245,7 @@ public class PreferenceConfiguration {
         return Math.max(DEFAULT_RESOLUTION_SCALE_FACTOR, scaleFactor);
     }
 
-    private static final boolean DEFAULT_ONSCREEN_CONTROLLER = false;
     private static final boolean DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD = true;
-    private static final boolean ONLY_L3_R3_DEFAULT = false;
-    private static final boolean SHOW_GUIDE_BUTTON_DEFAULT = true;
     private static final boolean DEFAULT_SNAPPY_INPUT = true;
     private static final boolean DEFAULT_ENABLE_HDR = false;
     private static final boolean DEFAULT_ENABLE_PIP = false;
@@ -302,8 +297,6 @@ public class PreferenceConfiguration {
     private static final boolean DEFAULT_SHOW_OVERLAY_TOGGLE_BUTTON = false;
 
     private static final boolean DEFAULT_REMEMBER_ZOOM_PAN = false;
-    private static final float DEFAULT_ZOOM_SCALE = 1.0f;
-    private static final float DEFAULT_PAN_OFFSET = 0.0f;
     private static final boolean DEFAULT_FULL_SCREEN = true;
 
     public static final int FRAME_PACING_MIN_LATENCY = 0;
@@ -342,6 +335,8 @@ public class PreferenceConfiguration {
     public String language;
     public int renderMode;
     public boolean smallIconMode, multiController, usbDriver, flipFaceButtons;
+    public boolean showOnScreenControls;
+    /** Whether the on-screen controls are used as a gamepad. This is not a setting. */
     public boolean onscreenController;
     public boolean hideOSCWhenHasGamepad;
     public boolean enableBatteryReport;
@@ -353,8 +348,6 @@ public class PreferenceConfiguration {
     public boolean smartClipboardSyncToast;
     public boolean hideClipboardContent;
     public boolean stickyModifierKey;
-    public boolean onlyL3R3;
-    public boolean showGuideButton;
     public boolean enableHdr;
     public boolean enablePip;
 
@@ -393,12 +386,10 @@ public class PreferenceConfiguration {
     //竖屏模式
     public boolean autoOrientation;
     //虚拟屏幕键盘按键
-    public boolean enableKeyboard;
     //修复JoyCon十字键
     public boolean enableJoyConFix;
 
     //自由摇杆啊
-    public boolean enableNewAnalogStick;
 
     public boolean enableFullExDisplay;
     // Vsync settings
@@ -436,7 +427,6 @@ public class PreferenceConfiguration {
     public boolean enableMultiTouchGestures;
 
     //禁用内置的特殊指令
-    public boolean disableDefaultExtraKeys;
 
     //强制使用设备自身的震动马达
     public boolean enableDeviceRumble;
@@ -446,16 +436,13 @@ public class PreferenceConfiguration {
 
     public boolean enableKeyboardVibrate;
 
-    public boolean enableKeyboardSquare;
 
     // Gear on the stream that opens the layout editor of the special keys
     public boolean showLayoutGear;
 
     //官方虚拟按钮风格
-    public boolean enableOnScreenStyleOfficial;
 
     //自由摇杆背景透明度
-    public int enableNewAnalogStickOpacity;
 
     public int trackpadSensitivityX;
     public int trackpadSensitivityY;
@@ -487,21 +474,13 @@ public class PreferenceConfiguration {
     public boolean preventPacketLoss;
 
     public boolean rememberZoomPan;
-    public float zoomScale;
-    public float panOffsetX;
-    public float panOffsetY;
-    public String zoomedViews;
 
     private static final String CHECKBOX_REMEMBER_ZOOM_PAN = "checkbox_remember_zoom_pan";
-    private static final String NUMBER_ZOOM_SCALE = "number_zoom_scale";
 
     private static final String PARALLAX_DEPTH = "parallax_depth";
 
     private static final String CONVERGENCE_RATIO = "convergence_ratio";
     private static final String BALANCE_SHIFT = "balance_shift";
-    private static final String NUMBER_PAN_OFFSET_X = "number_pan_offset_x";
-    private static final String NUMBER_PAN_OFFSET_Y = "number_pan_offset_y";
-    private static final String ZOOMED_VIEWS = "zoomed_views";
 
     private static final String PREF_VSYNC = "checkbox_Vsync";
     private static final String PREF_FASTVSYNC = "checkbox_fastVsync";
@@ -1064,10 +1043,11 @@ public class PreferenceConfiguration {
                 config.touchscreenTrackpad = false;
                 break;
         }
-        config.onscreenController = prefs.getBoolean(ONSCREEN_CONTROLLER_PREF_STRING, DEFAULT_ONSCREEN_CONTROLLER);
+        // There were separate settings for the special keys and the gamepad
+        config.showOnScreenControls = prefs.contains(SHOW_ON_SCREEN_CONTROLS)
+                ? prefs.getBoolean(SHOW_ON_SCREEN_CONTROLS, false)
+                : prefs.getBoolean(OLD_SHOW_SPECIAL_KEYS, false) || prefs.getBoolean(OLD_SHOW_GAMEPAD, false);
         config.hideOSCWhenHasGamepad = prefs.getBoolean(CHECKBOX_HIDE_OSC_WHEN_HAS_GAMEPAD, DEFAULT_HIDE_OSC_WHEN_HAS_GAMEPAD);
-        config.onlyL3R3 = prefs.getBoolean(ONLY_L3_R3_PREF_STRING, ONLY_L3_R3_DEFAULT);
-        config.showGuideButton = prefs.getBoolean(SHOW_GUIDE_BUTTON_PREF_STRING, SHOW_GUIDE_BUTTON_DEFAULT);
         config.enableHdr = prefs.getBoolean(ENABLE_HDR_PREF_STRING, DEFAULT_ENABLE_HDR) && !isShieldAtvFirmwareWithBrokenHdr();
         config.enablePip = prefs.getBoolean(ENABLE_PIP_PREF_STRING, DEFAULT_ENABLE_PIP);
         config.enablePerfOverlay = prefs.getBoolean(ENABLE_PERF_OVERLAY_STRING, DEFAULT_ENABLE_PERF_OVERLAY);
@@ -1102,7 +1082,6 @@ public class PreferenceConfiguration {
 
         config.resumeWithoutConfirm = prefs.getBoolean(RESUME_WITHOUT_CONFIRM_PREF_STRING, DEFAULT_RESUME_WITHOUT_CONFIRM);
 
-        config.enableKeyboard = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD,false);
 
         config.enableKeyboardVibrate = prefs.getBoolean(CHECKBOX_ENABLE_KEYBOARD_VIBRATE,false);
         //兼容joycon手柄
@@ -1110,16 +1089,12 @@ public class PreferenceConfiguration {
         //全键盘透明度
         config.oscKeyboardOpacity = prefs.getInt("seekbar_keyboard_axi_opacity",DEFAULT_OPACITY);
 
-        config.enableOnScreenStyleOfficial = prefs.getBoolean("checkbox_onscreen_style_official",false);
-
-        config.enableNewAnalogStickOpacity = prefs.getInt("seekbar_osc_free_analog_stick_opacity",20);
 
         config.onscreenKeyboardHeight = prefs.getInt("seekbar_onscreen_keyboard_height",200);
         config.onscreenKeyboardAutoFitDisabled = prefs.getBoolean("onscreen_keyboard_autofit",false);
         config.onscreenKeyboardWidth = prefs.getInt("seekbar_onscreen_keyboard_width",1000);
         config.onscreenKeyboardAlignMode = prefs.getString(LIST_ONSCREEN_KEYBOARD_ALIGN_MODE, DEFAULT_ONSCREEN_KEYBOARD_ALIGN_MODE);
 
-        config.enableNewAnalogStick=prefs.getBoolean(CHECKBOX_CHECKBOX_ENABLE_ANALOG_STICK_NEW,false);
 
         config.enableFullExDisplay=prefs.getBoolean("checkbox_enable_fullexdisplay",false);
 
@@ -1142,13 +1117,11 @@ public class PreferenceConfiguration {
 
         config.enablePerfOverlayLiteDialog=prefs.getBoolean("checkbox_enable_perf_overlay_lite_dialog",false);
 
-        config.disableDefaultExtraKeys =prefs.getBoolean("checkbox_enable_clear_default_special_button", false);
 
         config.enableDeviceRumble=prefs.getBoolean("checkbox_enable_device_rumble", false);
 
         config.enableCommitText = prefs.getBoolean(CHECKBOX_ENABLE_COMMIT_TEXT, DEFAULT_ENABLE_COMMIT_TEXT);
 
-        config.enableKeyboardSquare=prefs.getBoolean("checkbox_enable_keyboard_square",false);
 
         config.showLayoutGear = prefs.getBoolean("checkbox_show_layout_gear", false);
 
@@ -1201,10 +1174,6 @@ public class PreferenceConfiguration {
 //        config.customBitrate = prefs.getString(CUSTOM_BITRATE_PREF_STRING, null);
 
         config.rememberZoomPan = prefs.getBoolean(CHECKBOX_REMEMBER_ZOOM_PAN, DEFAULT_REMEMBER_ZOOM_PAN);
-        config.zoomScale = prefs.getFloat(NUMBER_ZOOM_SCALE, DEFAULT_ZOOM_SCALE);
-        config.panOffsetX = prefs.getFloat(NUMBER_PAN_OFFSET_X, DEFAULT_PAN_OFFSET);
-        config.panOffsetY = prefs.getFloat(NUMBER_PAN_OFFSET_Y, DEFAULT_PAN_OFFSET);
-        config.zoomedViews = prefs.getString(ZOOMED_VIEWS, "{}");
 
         config.parallax_depth = prefs.getInt(PARALLAX_DEPTH, 50) / 100f;
         config.convergence_ratio = prefs.getInt(CONVERGENCE_RATIO, 50) / 100f;

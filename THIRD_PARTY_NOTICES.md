@@ -10,5 +10,14 @@ This application includes third-party software components. The following notices
 - **License:** MIT — see `third-party/fidelityfx-fsr1/LICENSE`
 - **Upstream:** https://gpuopen.com/fidelityfx-superresolution/ · https://github.com/GPUOpen-Effects/FidelityFX-FSR
 
-MIT license text is reproduced in full in the file referenced above. The remainder of this application is licensed under GPL-3.0;
+## Material Design Icons
+
+- **Copyright:** the Pictogrammers and the contributors of Material Design Icons
+- **License:** Apache License 2.0 — https://www.apache.org/licenses/LICENSE-2.0
+- **Upstream:** https://pictogrammers.com/library/mdi/
+- **Used for:** the icons in `app/src/main/res/drawable/` that name this collection in their first line
+
+---
+
+The MIT license text of FSR1 is reproduced in full in the file referenced above. The remainder of this application is licensed under GPL-3.0;
 third-party components remain under their respective licenses.
