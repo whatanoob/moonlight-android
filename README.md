@@ -1,4 +1,4 @@
-# Artevibe
+# <img src="store-assets/logo.svg" width="48" align="center" alt=""> Artevibe
 
 A fork of [Artemide](https://github.com/derflacco/moonlight-android), the Android client for streaming games from your PC, with some tweaks, features and fixes that I had Claude Opus 5.6 work on.
 
