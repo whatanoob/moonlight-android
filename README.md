@@ -1,20 +1,104 @@
-# Artemide fork
+# Artemide Opus
 
-A personal fork of [Artemide](https://github.com/derflacco/moonlight-android), an Android client for streaming games from a PC that runs [Sunshine](https://github.com/LizardByte/Sunshine), [Apollo](https://github.com/ClassicOldSong/Apollo) or a fork of these.
+A fork of [Artemide](https://github.com/derflacco/moonlight-android), the Android client for streaming games from your PC, with some tweaks, features and fixes that I had Claude Opus 5.6 work on.
 
-It is based on Artemide's [`Artemide_Experimental_Async`](https://github.com/derflacco/moonlight-android/tree/Artemide_Experimental_Async) branch, which is the one Artemide is released from. Everything here is on `main`.
+> [!WARNING]
+> **This is a personal project, and it isn't thoroughly tested.** The changes were mostly checked on an emulator, without a real stream. I use the app myself, but I don't intend to spend much time testing it, so expect bugs. I make no promises about active development or support.
+>
+> That's also why these changes aren't all pull requests to Artemide: I don't want to waste its developer's time with features I haven't properly tested.
+>
+> **If you just want a good streaming app, use [Artemide](https://github.com/derflacco/moonlight-android).** Please don't report problems with this fork there.
 
-## What is different from Artemide
+It's based on Artemide's [`Artemide_Experimental_Async`](https://github.com/derflacco/moonlight-android/tree/Artemide_Experimental_Async) branch, and has everything that branch had when it was last merged. This project isn't affiliated with Artemide's developer or with Anthropic.
 
-- **Touch while zoomed:** in absolute touch mode, taps land where you touch while Pan/Zoom is active.
-- **Zoom keys:** on-screen keys that each remember their own zoomed view. Hold one to choose the view, and tap it to switch the view on and off. The key stays lit while its view is shown.
-- **Layout editor for the special keys:** a floating toolbar with undo, a grid, exact sizes and positions, and tools to line up several buttons. Layouts fit any screen size, and can be copied, pasted or imported while streaming.
-- **Layouts per app:** an app can use its own layout instead of the shared one.
-- **New stream menu:** the back button opens a side panel with tabs, instead of a list.
+## Contents
 
-This is work in progress. The new features were checked on an emulator and partly on a phone.
+- [Layout editor](#layout-editor)
+- [A layout for each app](#a-layout-for-each-app)
+- [New stream menu](#new-stream-menu)
+- [Zoom keys](#zoom-keys)
+- [Fixes](#fixes)
+- [Building](#building)
+- [Credits and license](#credits-and-license)
+
+The screenshots are from an emulator, so they show a colored background instead of a game.
+
+## Layout editor
+
+A new editor for the on-screen special keys, which replaces the old move, resize and hide modes. Open it while streaming with **back → Controls → Edit layout**.
+
+![Dragging a button in the layout editor, with a line that shows it is level with another button](docs/screenshots/editor-lining-up.jpg)
+
+- **Floating toolbar** that you can drag out of the way, with undo and redo.
+- **Grid** that buttons snap to. They also snap into line with each other.
+- **Size slider** that keeps a button's shape, with 1× as the default size.
+- **Several buttons at once:** drag across them, or hold each extra one. You can then line them up, space them evenly or give them the same size.
+
+The arrow in the toolbar opens exact values for the size and position, which you can also type. Width and height can be changed separately, for example to make an oval.
+
+![Changing the width and height of a button separately](docs/screenshots/editor-exact-size.jpg)
+
+The **+** button lists every key, to add or remove them.
+
+![The list of buttons that can be added or removed](docs/screenshots/editor-add-buttons.jpg)
+
+Layouts are stored relative to the screen, so they fit other screen sizes. You can copy and paste them as text or import them from a file without going back to the settings. Importing from a file closes the stream for a moment and reconnects afterwards.
+
+The gear that used to be on the stream is off by default. To bring it back, turn on **Show the layout editor button** under **Special Key Layout** in the settings.
+
+The on-screen *controller* still uses Artemide's own editor.
+
+## A layout for each app
+
+Every app can have its own layout, use one of the five profiles, or share the same layout as the other apps. Tap **Layout** in the editor's toolbar to choose.
+
+![Choosing which layout an app uses](docs/screenshots/app-layouts.jpg)
+
+This goes by the apps in your PC's app list. Games that you start from the Desktop or from Steam Big Picture share that entry's layout.
+
+## New stream menu
+
+The back button opens a side panel with tabs, instead of a plain list with more lists inside it.
+
+![The Controls tab of the stream menu](docs/screenshots/menu-controls.jpg)
+
+- **Switches** show what is on, and work without closing the menu.
+- **Mouse** shows which touch mode is active.
+- **Keys** has your custom keys first, then the built-in shortcuts.
+- It opens on the tab you used last, and also works with a controller.
+
+![The Keys tab of the stream menu](docs/screenshots/menu-keys.jpg)
+
+## Zoom keys
+
+On-screen keys that switch between the normal picture and a zoomed view. Each key remembers its own view.
+
+- **Hold** the key to choose a view, by moving and zooming with your fingers. **Tap** it to save.
+- After that, **tap** it to switch the view on or off.
+
+The key stays lit while its view is shown.
+
+![The Zoom 1 key, lit while its view is shown](docs/screenshots/zoom-key.jpg)
+
+To get one, import a file like this with **Import Custom Keys** in the settings, then add the key in the layout editor. Importing replaces your current custom keys, so include those in the file too.
+
+```json
+{
+  "data": [
+    { "id": "zoom1", "name": "Zoom 1", "action": "toggle_zoom" },
+    { "id": "zoom2", "name": "Zoom 2", "action": "toggle_zoom" }
+  ]
+}
+```
+
+## Fixes
+
+- **Touch while zoomed:** in both Absolute touch and Multi touch mode, taps now land where you touch while Pan/Zoom is active. Before, they were offset.
+- **Layout profiles:** the five profiles in the settings were all called "Profile 1".
 
 ## Building
+
+There are no releases at the moment, so you have to build the app yourself:
 
 1. Clone the repository with `git clone --recursive`.
 2. Install the Android SDK (platform 36), NDK 27.0.12077973 and JDK 17.
@@ -22,7 +106,7 @@ This is work in progress. The new features were checked on an emulator and partl
 
 ## Credits and license
 
-This builds on the work of others:
+Nearly everything in this app is the work of others:
 
 - [Artemide](https://github.com/derflacco/moonlight-android) by derflacco
 - [Artemis](https://github.com/ClassicOldSong/moonlight-android) (formerly Moonlight Noir) by ClassicOldSong
