@@ -11,6 +11,12 @@ A fork of [Artemide](https://github.com/derflacco/moonlight-android) (which is a
 
 It's based on Artemide's [`Artemide_Experimental_Async`](https://github.com/derflacco/moonlight-android/tree/Artemide_Experimental_Async) branch, and has everything that branch had when it was last merged. This project isn't affiliated with Artemide's developer or with Anthropic.
 
+## Download
+
+Get the APK from the [latest release](https://github.com/whatanoob/artevibe-android/releases/latest). It's for 64-bit ARM devices, which covers most recent Android phones.
+
+It installs as a separate app, so you need to pair your PC again. If you come from Artemide, you can bring your settings along with **Backup & restore → Export / import settings**.
+
 ## Features
 
 Tap a feature to see what it does. The screenshots are from an emulator, so they show a colored background instead of a game.
@@ -100,7 +106,7 @@ To get one, import a file like this with **Import Custom Keys** in the settings,
 
 ## Building
 
-There are no releases at the moment, so you have to build the app yourself:
+To build the app yourself:
 
 1. Clone the repository with `git clone --recursive`.
 2. Install the Android SDK (platform 36), NDK 27.0.12077973 and JDK 17.
